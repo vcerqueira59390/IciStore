@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ici Store — Analyse Stratégique</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d1117; --surface: #161b22; --surface2: #1c2330; --border: #2a3444;
+    --cyan: #00c8d4; --cyan-dim: rgba(0,200,212,0.10); --cyan-glow: rgba(0,200,212,0.2);
+    --amber: #f0a500; --amber-dim: rgba(240,165,0,0.10);
+    --green: #3fb950; --green-dim: rgba(63,185,80,0.10);
+    --red: #f85149; --red-dim: rgba(248,81,73,0.10);
+    --purple: #9b6dff; --purple-dim: rgba(155,109,255,0.10);
+    --text: #e6edf3; --text-muted: #7d8590; --text-dim: #4d5566;
+    --radius: 10px;
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 28px 48px 0; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); }
+  .header-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-bottom: 20px; }
+  .logo { display: flex; flex-direction: column; gap: 4px; }
+  .logo h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+  .logo p { font-size: 0.78rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; }
+  .badge-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(63,185,80,0.3); }
+  .badge-cyan  { background: var(--cyan-dim);  color: var(--cyan);  border: 1px solid rgba(0,200,212,0.3); }
+  .badge-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(240,165,0,0.3); }
+
+  /* TABS */
+  .nav-tabs { display: flex; gap: 0; border-top: 1px solid var(--border); overflow-x: auto; }
+  .nav-tab { padding: 12px 22px; font-size: 0.83rem; font-weight: 500; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+
+  /* MAIN */
+  .main { max-width: 1060px; margin: 0 auto; padding: 40px 24px 80px; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* SECTION LABEL */
+  .section-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* KPI CARDS */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 40px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 20px 16px; }
+  .kpi-val { font-size: 1.7rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--cyan); line-height: 1; }
+  .kpi-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; }
+  .kpi-sub { font-size: 0.7rem; color: var(--text-dim); margin-top: 4px; }
+
+  /* TWO-COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; }
+  .card h3 { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; }
+  .card-list { list-style: none; }
+  .card-list li { font-size: 0.85rem; color: var(--text); padding: 6px 0 6px 16px; border-bottom: 1px solid var(--border); position: relative; line-height: 1.5; }
+  .card-list li:last-child { border-bottom: none; }
+  .card-list li::before { content: '›'; position: absolute; left: 0; color: var(--cyan); font-weight: 700; }
+  .card-list li strong { color: var(--amber); }
+
+  /* INFO BOX */
+  .info-box { background: var(--cyan-dim); border: 1px solid rgba(0,200,212,0.2); border-radius: 8px; padding: 12px 16px; font-size: 0.83rem; color: var(--cyan); margin-bottom: 20px; }
+  .warn-box  { background: var(--amber-dim); border: 1px solid rgba(240,165,0,0.2); border-radius: 8px; padding: 12px 16px; font-size: 0.83rem; color: var(--amber); margin-bottom: 20px; }
+  .alert-box { background: var(--red-dim); border: 1px solid rgba(248,81,73,0.25); border-radius: 8px; padding: 12px 16px; font-size: 0.83rem; color: var(--red); margin-bottom: 20px; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 36px; }
+  .timeline::before { content: ''; position: absolute; left: 10px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(to bottom, var(--cyan), var(--border)); }
+  .tl-item { position: relative; margin-bottom: 18px; }
+  .tl-item::before { content: ''; position: absolute; left: -30px; top: 18px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--cyan); background: var(--bg); }
+  .tl-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; }
+  .tl-date { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--cyan); font-weight: 600; margin-bottom: 4px; }
+  .tl-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+  .tl-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+
+  /* SWOT */
+  .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 32px; }
+  .swot-card { border-radius: var(--radius); padding: 18px 20px; }
+  .swot-card.s { background: var(--green-dim); border: 1px solid rgba(63,185,80,0.25); }
+  .swot-card.w { background: var(--red-dim);   border: 1px solid rgba(248,81,73,0.25); }
+  .swot-card.o { background: var(--cyan-dim);  border: 1px solid rgba(0,200,212,0.25); }
+  .swot-card.t { background: var(--amber-dim); border: 1px solid rgba(240,165,0,0.25); }
+  .swot-title { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+  .swot-card.s .swot-title { color: var(--green); }
+  .swot-card.w .swot-title { color: var(--red); }
+  .swot-card.o .swot-title { color: var(--cyan); }
+  .swot-card.t .swot-title { color: var(--amber); }
+  .swot-list { list-style: none; }
+  .swot-list li { font-size: 0.82rem; color: var(--text); padding: 4px 0; line-height: 1.45; padding-left: 14px; position: relative; }
+  .swot-list li::before { content: '–'; position: absolute; left: 0; color: var(--text-dim); }
+
+  /* PORTER */
+  .porter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 32px; }
+  .porter-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; }
+  .porter-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+  .porter-score { font-size: 1.1rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; margin-bottom: 6px; }
+  .porter-score.high { color: var(--red); }
+  .porter-score.med  { color: var(--amber); }
+  .porter-score.low  { color: var(--green); }
+  .porter-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; }
+
+  /* SCENARIOS */
+  .scenario-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 32px; }
+  .scenario { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px 18px; }
+  .scenario.preferred { border-color: var(--cyan); }
+  .scenario-num { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--cyan); font-weight: 600; margin-bottom: 6px; }
+  .scenario-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 10px; }
+  .scenario-body { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
+  .scenario-tag { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 2px 10px; border-radius: 20px; }
+  .tag-go   { background: var(--green-dim);  color: var(--green);  border: 1px solid rgba(63,185,80,0.3); }
+  .tag-cond { background: var(--amber-dim);  color: var(--amber);  border: 1px solid rgba(240,165,0,0.3); }
+  .tag-exit { background: var(--red-dim);    color: var(--red);    border: 1px solid rgba(248,81,73,0.3); }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-bottom: 28px; }
+  .data-table thead th { text-align: left; padding: 9px 14px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); background: var(--surface); }
+  .data-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  .data-table tbody tr:hover { background: var(--surface2); }
+  .data-table tbody td { padding: 10px 14px; color: var(--text); vertical-align: top; }
+  .data-table tbody td:first-child { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; }
+
+  /* PILL */
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: 0.7rem; font-weight: 600; }
+  .pill-green  { background: var(--green-dim);  color: var(--green);  border: 1px solid rgba(63,185,80,0.3); }
+  .pill-amber  { background: var(--amber-dim);  color: var(--amber);  border: 1px solid rgba(240,165,0,0.3); }
+  .pill-red    { background: var(--red-dim);    color: var(--red);    border: 1px solid rgba(248,81,73,0.3); }
+  .pill-cyan   { background: var(--cyan-dim);   color: var(--cyan);   border: 1px solid rgba(0,200,212,0.3); }
+  .pill-purple { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(155,109,255,0.3); }
+
+  /* NETWORK MAP */
+  .network { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+  .net-node { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .net-node.central { border-color: var(--cyan); background: var(--cyan-dim); }
+  .net-node-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; }
+  .net-node.central .net-node-name { color: var(--cyan); }
+  .net-node-role { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; }
+  .net-node-rel { font-size: 0.72rem; margin-top: 6px; }
+
+  @media (max-width: 720px) {
+    .header { padding: 20px 20px 0; }
+    .main { padding: 24px 16px 60px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .swot-grid { grid-template-columns: 1fr; }
+    .porter-grid { grid-template-columns: 1fr 1fr; }
+    .scenario-grid { grid-template-columns: 1fr; }
+    .network { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <div class="logo">
+      <h1>Ici Store / Store Direct Usine</h1>
+      <p>Groupe Yong LI · Monteux (84) · Vaucluse · Fabricant français stores & coussins outdoor</p>
+    </div>
+    <div class="badges">
+      <span class="badge badge-green">PME active</span>
+      <span class="badge badge-cyan">Client Dickson</span>
+      <span class="badge badge-amber">Enjeu stratégique</span>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('identite')">🏭 Identité</div>
+    <div class="nav-tab" onclick="switchTab('modele')">⚙️ Modèle éco.</div>
+    <div class="nav-tab" onclick="switchTab('timeline')">📅 Évolution</div>
+    <div class="nav-tab" onclick="switchTab('acteurs')">👥 Acteurs clés</div>
+    <div class="nav-tab" onclick="switchTab('swot')">📊 SWOT · Porter</div>
+    <div class="nav-tab" onclick="switchTab('scenarios')">🎯 Scénarios</div>
+    <div class="nav-tab" onclick="switchTab('ylnm')">🏗️ Groupe YLNM</div>
+    <div class="nav-tab" onclick="switchTab('uniproject')">🔍 Uniproject</div>
+  </nav>
+</header>
+
+<main class="main">
+
+<!-- ══════════ IDENTITÉ ══════════ -->
+<div id="tab-identite" class="tab-content active">
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-val">2012</div>
+      <div class="kpi-label">Année de création</div>
+      <div class="kpi-sub">Monteux, Vaucluse</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">3 000 m²</div>
+      <div class="kpi-label">Usine de fabrication</div>
+      <div class="kpi-sub">Store Direct Usine, Monteux</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">8</div>
+      <div class="kpi-label">Showrooms en France</div>
+      <div class="kpi-sub">Avignon, Lyon, Paris, Marseille…</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">&lt;12 M€</div>
+      <div class="kpi-label">CA estimé (2023)</div>
+      <div class="kpi-sub">Confidentialité partielle déposée</div>
+    </div>
+  </div>
+
+  <p class="section-label">Présentation de la société</p>
+  <div class="two-col">
+    <div class="card">
+      <h3>Identité juridique</h3>
+      <ul class="card-list">
+        <li><strong>Holding :</strong> Ici Store Groupe (SAS, capital 385 000 €, SIREN 921 037 875) — créée en 2022</li>
+        <li><strong>Entité opérationnelle :</strong> Store Direct Usine (SARL, capital 50 000 €, SIREN 538 118 126) — créée en 2012</li>
+        <li><strong>Siège social :</strong> 816A Route d'Avignon, ZA La Tapy, 84170 Monteux (transfert jan. 2024)</li>
+        <li><strong>Code NAF :</strong> 1392Z — Fabrication d'articles textiles</li>
+        <li><strong>RCS :</strong> Avignon</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Activités principales</h3>
+      <ul class="card-list">
+        <li>Fabrication sur mesure de <strong>stores bannes</strong> et toiles de store</li>
+        <li>Production de <strong>volets roulants</strong> (aluminium, motorisés, solaires)</li>
+        <li>Fabrication de <strong>pergolas</strong>, parasols et protections solaires</li>
+        <li>Distribution en ligne (e-commerce) et via réseau de showrooms</li>
+        <li>Développement <strong>coussins outdoor sur mesure</strong> — projet Sunbrella</li>
+        <li>Réseau de poseurs partenaires (Côte d'Azur, IDF, Lyon)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>Implantation géographique</h3>
+      <ul class="card-list">
+        <li><strong>Usine :</strong> Monteux (84) — 3 000 m², fabrication 100% française</li>
+        <li><strong>Showroom Avignon :</strong> Le Pontet, 700 m² (ouverture mai 2022)</li>
+        <li><strong>Showrooms :</strong> Lyon, Paris (St-Ouen-l'Aumône), Marseille, Montpellier, Grenoble, Isère</li>
+        <li>Ambition d'extension du réseau en Europe</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Partenariats & fournisseurs</h3>
+      <ul class="card-list">
+        <li><strong>Dickson® :</strong> fournisseur exclusif toiles acryliques — "leader mondial du textile outdoor"</li>
+        <li><strong>Somfy® :</strong> motorisation stores et volets roulants</li>
+        <li><strong>Llaza® :</strong> composants stores bannes</li>
+        <li><strong>Leroy Merlin :</strong> fournisseur officiel référencé (stores + coussins)</li>
+        <li><strong>Weldom :</strong> fournisseur officiel référencé</li>
+        <li><strong>Gaviota :</strong> négociation en cours (risque de rachat d'Isy Store)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="info-box">ℹ️ Ici Store utilise Dickson® comme fournisseur exclusif de toiles et le met en avant comme argument qualité sur son site — ce qui fait d'Ici Store un client stratégique Dickson ET un levier potentiel de distribution B2C.</div>
+
+</div>
+
+<!-- ══════════ MODÈLE ÉCO ══════════ -->
+<div id="tab-modele" class="tab-content">
+
+  <p class="section-label">Modèle économique</p>
+  <div class="two-col">
+    <div class="card">
+      <h3>Sources de revenus</h3>
+      <ul class="card-list">
+        <li><strong>Vente en ligne (e-commerce) :</strong> origine de l'activité (2012–2018), modèle D2C direct consommateur</li>
+        <li><strong>Showrooms :</strong> 8 points de vente physiques pour montée en gamme et conseil personnalisé</li>
+        <li><strong>GSB (Leroy Merlin / Weldom) :</strong> fournisseur officiel référencé, canal de volume</li>
+        <li><strong>Réseau de poseurs :</strong> partenaires installateurs rémunérés à la commission</li>
+        <li><strong>Coussins outdoor sur mesure :</strong> nouveau segment en développement (projet Sunbrella)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Proposition de valeur</h3>
+      <ul class="card-list">
+        <li>Fabrication <strong>100% française</strong>, à l'usine de Monteux</li>
+        <li><strong>Sur mesure</strong> — toutes dimensions, tous coloris</li>
+        <li>Toiles Dickson® <strong>garanties 10 ans</strong></li>
+        <li>Prix d'<strong>usine direct</strong> sans intermédiaire grossiste</li>
+        <li>Traitement <strong>Cleangard®</strong> déperlant et anti-salissures</li>
+        <li>Conseil technique personnalisé en showroom ou en ligne</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="section-label">Données financières disponibles</p>
+  <table class="data-table">
+    <thead>
+      <tr><th>Indicateur</th><th>Valeur / Estimation</th><th>Source / Note</th><th>Fiabilité</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Chiffre d'affaires (2023)</td><td>&lt; 12 M€</td><td>Confidentialité partielle déposée au greffe</td><td><span class="pill pill-amber">Estimé</span></td></tr>
+      <tr><td>Total bilan (2023)</td><td>&lt; 6 M€</td><td>Seuil confidentialité PME (L.232-25)</td><td><span class="pill pill-amber">Seuil légal</span></td></tr>
+      <tr><td>Capital social — Groupe</td><td>385 000 €</td><td>ICI STORE GROUPE (SAS)</td><td><span class="pill pill-green">Officiel</span></td></tr>
+      <tr><td>Capital social — Opérationnel</td><td>50 000 €</td><td>STORE DIRECT USINE (SARL)</td><td><span class="pill pill-green">Officiel</span></td></tr>
+      <tr><td>CA Store Direct Usine (2014)</td><td>1,057 M€ / +32%</td><td>Données publiques Manageo</td><td><span class="pill pill-cyan">Historique</span></td></tr>
+      <tr><td>Marge nette (2014)</td><td>11%</td><td>Rentabilité commerciale publiée</td><td><span class="pill pill-cyan">Historique</span></td></tr>
+      <tr><td>Effectifs estimés</td><td>Non publié</td><td>Fabrication artisanale, taille humaine</td><td><span class="pill pill-red">Inconnu</span></td></tr>
+      <tr><td>Dette / endettement</td><td>Conséquent</td><td>Mentionné dans le cadre du dossier Gaviota</td><td><span class="pill pill-amber">Qualitatif</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn-box">⚠️ Les comptes annuels sont déposés en confidentialité partielle — l'accès au bilan complet et au P&L nécessite soit un accès mandaté par les dirigeants, soit une convention juridique formelle. Point à clarifier avant le 30/06.</div>
+
+  <p class="section-label">Structure de coûts estimée</p>
+  <div class="two-col">
+    <div class="card">
+      <h3>Coûts principaux</h3>
+      <ul class="card-list">
+        <li><strong>Matières premières :</strong> toiles Dickson® (premier poste)</li>
+        <li><strong>Main d'œuvre :</strong> couture, assemblage en usine à Monteux</li>
+        <li><strong>Immobilier :</strong> usine 3 000 m² + bâtiment (actif clé pour Yong)</li>
+        <li><strong>Distribution :</strong> logistique livraison + réseau poseurs</li>
+        <li><strong>Showrooms :</strong> loyers + personnel 8 points de vente</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Avantages compétitifs</h3>
+      <ul class="card-list">
+        <li><strong>Intégration verticale :</strong> usine propre = contrôle qualité + marge</li>
+        <li><strong>Marque Dickson® :</strong> argument premium différenciant</li>
+        <li><strong>Accès GSB :</strong> référencement Leroy Merlin = volume garanti</li>
+        <li><strong>Web-first historique :</strong> compétence e-commerce depuis 2012</li>
+        <li><strong>Localisation Sud :</strong> marché stores/outdoor dense (PACA)</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════ TIMELINE ══════════ -->
+<div id="tab-timeline" class="tab-content">
+
+  <p class="section-label">Évolution de la société</p>
+  <div class="info-box">ℹ️ Ici Store a évolué d'un pure player e-commerce (2012) vers un fabricant intégré multi-canal avec 8 showrooms et deux canaux stratégiques : GSB (Leroy Merlin) et maintenant coussins outdoor (Sunbrella).</div>
+
+  <div class="timeline">
+
+    <div class="tl-item">
+      <div class="tl-card">
+        <div class="tl-date">2012</div>
+        <div class="tl-title">Création de Store Direct Usine</div>
+        <div class="tl-desc">Lancement de l'activité e-commerce pure — fabrication et vente en ligne de stores sur mesure à prix d'usine. Usine de 3 000 m² à Monteux (Vaucluse). Toiles Dickson® dès l'origine. CA 2013 en croissance rapide.</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-card">
+        <div class="tl-date">2014</div>
+        <div class="tl-title">Premier cap financier — +32% de croissance</div>
+        <div class="tl-desc">CA atteint 1,057 M€ avec une marge nette de 11%. Rentabilité commerciale confirmée. Le modèle vente directe à l'usine est validé sur le marché français.</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-card">
+        <div class="tl-date">2018</div>
+        <div class="tl-title">Ouverture du 1er showroom — pivot omnicanal</div>
+        <div class="tl-desc">L'entreprise constate que les clients locaux veulent voir les produits avant d'acheter. Ouverture du premier showroom intégré à l'usine de fabrication. Début du réseau physique. Référencement Leroy Merlin et Weldom comme fournisseur officiel.</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-card">
+        <div class="tl-date">2022 (jan.)</div>
+        <div class="tl-title">Showroom Montpellier</div>
+        <div class="tl-desc">Premier showroom hors PACA. Extension du réseau vers le Languedoc. Stratégie d'expansion nationale confirmée.</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-card">
+        <div class="tl-date">2022 (mai)</div>
+        <div class="tl-title">Grand showroom Avignon — 700 m²</div>
+        <div class="tl-desc">Ouverture d'un showroom phare de 700 m² aux portes d'Avignon (Le Pontet). Nouveau flagship commercial — le plus grand du réseau. Inauguration publique le 24 mai 2022.</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-card">
+        <div class="tl-date">2022 (nov.)</div>
+        <div class="tl-title">Création d'Ici Store Groupe (holding)</div>
+        <div class="tl-desc">Création de la SAS holding Ici Store Groupe (capital 385 000 €) pour structurer le groupe. Yong LI en devient Président. La société mère YLNM est identifiée comme tête de groupe.</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-card">
+        <div class="tl-date">2024 (jan.)</div>
+        <div class="tl-title">Transfert de siège social — restructuration</div>
+        <div class="tl-desc">Ici Store Groupe et Store Direct Usine transfèrent leur siège au 816A Route d'Avignon, ZA La Tapy, 84170 Monteux. Restructuration juridique du groupe. Début des discussions avec Gaviota et Dickson pour l'avenir stratégique.</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-card">
+        <div class="tl-date">2025 (en cours)</div>
+        <div class="tl-title">Projet coussins Sunbrella + pression Gaviota</div>
+        <div class="tl-desc">Yong explore le lancement de coussins outdoor sur mesure Sunbrella (15-20 références DIY) via une structure dédiée. Parallèlement, Gaviota exerce une pression pour racheter la structure, visant l'accès à Leroy Merlin. Dickson-Constant entre en négociation.</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══════════ ACTEURS CLÉS ══════════ -->
+<div id="tab-acteurs" class="tab-content">
+
+  <p class="section-label">Cartographie des acteurs</p>
+  <div class="network">
+    <div class="net-node central">
+      <div class="net-node-name">Yong LI</div>
+      <div class="net-node-role">Président Ici Store Groupe / Dirigeant Store Direct Usine</div>
+      <div class="net-node-rel"><span class="pill pill-cyan">Décideur central</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">Shuhua HU</div>
+      <div class="net-node-role">Co-dirigeant et bénéficiaire effectif identifié de Store Direct Usine</div>
+      <div class="net-node-rel"><span class="pill pill-purple">Direction</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">Collaboratrice fidèle</div>
+      <div class="net-node-role">Destinée à la location-gérance de la nouvelle structure (Store Direct Usine indépendant)</div>
+      <div class="net-node-rel"><span class="pill pill-amber">Relais opérationnel</span></div>
+    </div>
+
+    <div class="net-node">
+      <div class="net-node-name">Gaviota</div>
+      <div class="net-node-role">Fabricant espagnol stores (fondé 1968). Intéressé par le rachat d'Ici Store pour accéder à Leroy Merlin France</div>
+      <div class="net-node-rel"><span class="pill pill-red">Menace concurrentielle</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">Leroy Merlin</div>
+      <div class="net-node-role">Client / distributeur GSB. Groupe Adeo (38% part marché bricolage France). Porte d'entrée stratégique vers le consommateur final</div>
+      <div class="net-node-rel"><span class="pill pill-amber">Gate keeper</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">Weldom</div>
+      <div class="net-node-role">Distributeur GSB référencé. Appartient au groupe Adeo (Leroy Merlin). Canal volume secondaire</div>
+      <div class="net-node-rel"><span class="pill pill-amber">Distributeur</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">Hespéride</div>
+      <div class="net-node-role">2e acteur coussins outdoor France. Concurrent direct sur le segment DIY. Référencé en GSB</div>
+      <div class="net-node-rel"><span class="pill pill-red">Concurrent</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">YLNM</div>
+      <div class="net-node-role">Société mère du groupe Ici Store Groupe. Tête de groupe identifiée dans les actes officiels</div>
+      <div class="net-node-rel"><span class="pill pill-purple">Holding mère</span></div>
+    </div>
+  </div>
+
+  <p class="section-label">Analyse des parties prenantes</p>
+  <table class="data-table">
+    <thead>
+      <tr><th>Acteur</th><th>Intérêt dans le dossier</th><th>Position actuelle</th><th>Priorité</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Yong LI</td><td>Cède la gestion opérationnelle, valorise son bâtiment, reste discret vis-à-vis de Gaviota</td><td>En attente d'une offre structurée de Dickson</td><td><span class="pill pill-red">Critique</span></td></tr>
+
+      <tr><td>Gaviota</td><td>Racheter Isy Store pour accéder au canal Leroy Merlin France</td><td>Pression active sur Yong, délai imposé</td><td><span class="pill pill-red">Menace</span></td></tr>
+      <tr><td>Leroy Merlin</td><td>Référencer des coussins outdoor premium à prix DIY</td><td>Déjà distributeur Ici Store stores bannes</td><td><span class="pill pill-amber">À convaincre</span></td></tr>
+
+    </tbody>
+  </table>
+
+</div>
+
+<!-- ══════════ SWOT · PORTER ══════════ -->
+<div id="tab-swot" class="tab-content">
+
+  <p class="section-label">Analyse SWOT — Ici Store</p>
+  <div class="swot-grid">
+    <div class="swot-card s">
+      <div class="swot-title">Forces (Strengths)</div>
+      <ul class="swot-list">
+        <li>Fabrication 100% française, outil industriel propre (usine 3 000 m²)</li>
+        <li>Toiles Dickson® : premium différenciant, garantie 10 ans</li>
+        <li>Déjà référencé Leroy Merlin et Weldom — accès GSB prouvé</li>
+        <li>8 showrooms : réseau physique en croissance rapide</li>
+        <li>Historique e-commerce depuis 2012 : compétence digitale</li>
+        <li>Sur-mesure : marges plus élevées que le standard</li>
+      </ul>
+    </div>
+    <div class="swot-card w">
+      <div class="swot-title">Faiblesses (Weaknesses)</div>
+      <ul class="swot-list">
+        <li>PME de taille modeste (CA &lt;12 M€, bilan &lt;6 M€)</li>
+        <li>Dette significative — fragilité financière</li>
+        <li>Gouvernance familiale concentrée (Yong LI)</li>
+        <li>Dépendance totale à Dickson® pour les toiles</li>
+        <li>Comptes en confidentialité — manque de transparence financière</li>
+        <li>Gestion opérationnelle que Yong souhaite déléguer (fragilité)</li>
+      </ul>
+    </div>
+    <div class="swot-card o">
+      <div class="swot-title">Opportunités (Opportunities)</div>
+      <ul class="swot-list">
+        <li>Marché coussins outdoor en forte croissance (+6,8% CAGR)</li>
+        <li>Tendance durable : aménagement espaces extérieurs post-Covid</li>
+        <li>Sunbrella sans PFAS : avantage RSE différenciant 2025-2026</li>
+        <li>GSB = volume massif, accès consommateur final (stratégie Dickson B2C)</li>
+        <li>Segment DIY sous-adressé par les fabricants premium</li>
+        <li>Expansion européenne stores bannes en cours</li>
+      </ul>
+    </div>
+    <div class="swot-card t">
+      <div class="swot-title">Menaces (Threats)</div>
+      <ul class="swot-list">
+        <li>Gaviota : rachat imminent, pression active sur Yong</li>
+        <li>Concurrents espagnols (Recasens, Sauleda) : prix inférieurs</li>
+        <li>Leroy Merlin : pouvoir de négociation très élevé (38% marché bricolage)</li>
+        <li>Hespéride : 2e acteur coussins outdoor France, déjà en GSB</li>
+        <li>Volatilité de la matière première (acrylique, aluminium)</li>
+        <li>Risque de perte du référencement Leroy Merlin si Gaviota s'impose</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="section-label">5 forces de Porter — Ici Store sur le marché stores & coussins outdoor</p>
+  <div class="porter-grid">
+    <div class="porter-card">
+      <div class="porter-label">Pouvoir fournisseurs</div>
+      <div class="porter-score high">Élevé</div>
+      <div class="porter-desc">Dickson® est le seul fournisseur de toiles — dépendance totale. Dickson peut décider des prix et des conditions. Asymétrie structurelle.</div>
+    </div>
+    <div class="porter-card">
+      <div class="porter-label">Pouvoir acheteurs (GSB)</div>
+      <div class="porter-score high">Élevé</div>
+      <div class="porter-desc">Leroy Merlin (38% du marché bricolage France) dicte les conditions tarifaires et volumes. Gate keeper incontournable mais très puissant.</div>
+    </div>
+    <div class="porter-card">
+      <div class="porter-label">Menace nouveaux entrants</div>
+      <div class="porter-score med">Modérée</div>
+      <div class="porter-desc">Barrières : outil industriel propre, référencement GSB difficile à obtenir, sur-mesure = courbe d'apprentissage. Mais marché attractif = attire les entrants.</div>
+    </div>
+    <div class="porter-card">
+      <div class="porter-label">Produits de substitution</div>
+      <div class="porter-score med">Modérée</div>
+      <div class="porter-desc">Coussins standard import Asie (moins chers), pergolas bioclimatiques (substituent stores bannes), voiles d'ombrage. Pression prix constante.</div>
+    </div>
+    <div class="porter-card">
+      <div class="porter-label">Rivalité concurrentielle</div>
+      <div class="porter-score high">Élevée</div>
+      <div class="porter-desc">Gaviota (Espagne, 50 ans, robotisé), Recasens, Sauleda, Hespéride sur coussins. Marché fragmenté mais acteurs en consolidation active.</div>
+    </div>
+    <div class="porter-card" style="border-color: var(--cyan); background: var(--cyan-dim);">
+      <div class="porter-label" style="color: var(--cyan);">Verdict stratégique</div>
+      <div class="porter-score" style="color: var(--cyan);">Investir</div>
+      <div class="porter-desc">L'attractivité marché est forte mais les pressions concurrentielles sont élevées. La fenêtre Leroy Merlin est le pivot — la perdre au profit de Gaviota = perte de pricing power Dickson.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════ SCÉNARIOS ══════════ -->
+<div id="tab-scenarios" class="tab-content">
+
+  <p class="section-label">Scénarios stratégiques pour Dickson-Constant</p>
+  <div class="scenario-grid">
+    <div class="scenario preferred">
+      <div class="scenario-num">Scénario A — Recommandé</div>
+      <div class="scenario-title">Partenariat stratégique + investissement conditionnel</div>
+      <div class="scenario-body">Dickson entre au capital ou en co-gérance de Store Direct Usine, après diagnostic financier positif (Ghislain). Structure de gouvernance partagée avec Yong. Lancement coussins Sunbrella DIY via Leroy Merlin. Présentation au Board US semaine du 20/07.</div>
+      <span class="scenario-tag tag-go">✓ Recommandé si diagnostic OK</span>
+    </div>
+    <div class="scenario">
+      <div class="scenario-num">Scénario B</div>
+      <div class="scenario-title">Accord commercial exclusif sans entrée au capital</div>
+      <div class="scenario-body">Dickson signe un accord d'exclusivité fourniture Sunbrella avec Store Direct Usine nouvelle structure. Yong garde 100% du capital. Dickson accède à Leroy Merlin sans portage financier. Risque : fragilité si Gaviota relance une offre.</div>
+      <span class="scenario-tag tag-cond">→ Solution si bilan dégradé</span>
+    </div>
+    <div class="scenario">
+      <div class="scenario-num">Scénario C</div>
+      <div class="scenario-title">Création d'une structure nouvelle propre à Dickson</div>
+      <div class="scenario-body">Dickson crée sa propre structure de distribution B2C, sans Yong. Coussins Sunbrella lancés en direct chez Leroy Merlin. Délai plus long (18-24 mois), investissement plus élevé. Yong perd son levier — risque de basculement vers Gaviota.</div>
+      <span class="scenario-tag tag-cond">→ Option long terme</span>
+    </div>
+  </div>
+
+  <p class="section-label">Prérequis avant engagement</p>
+  <div class="two-col">
+    <div class="card">
+      <h3>Non-négociables avant le 20/07</h3>
+      <ul class="card-list">
+        <li><strong>Diagnostic financier :</strong> bilan + P&L Ici Store validés par Ghislain (post 30/06)</li>
+        <li><strong>Clarification juridique :</strong> accès aux données financières de la nouvelle entité</li>
+        <li><strong>Gouvernance tranchée :</strong> modèle partagé Yong / Dickson défini et accepté</li>
+        <li><strong>Accord Yong :</strong> alignement à 100% avant présentation Board US</li>
+        <li><strong>Business case :</strong> modèle économique et ROI projeté validés en CODIR</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Signaux d'alerte à surveiller</h3>
+      <ul class="card-list">
+        <li><strong>Gaviota :</strong> toute décélération des échanges de Yong = risque basculement</li>
+        <li><strong>Bilan dégradé :</strong> dette nette > capacité de remboursement = stopper Scénario A</li>
+        <li><strong>Gouvernance floue :</strong> Yong veut être accompagné SANS s'impliquer — à contractualiser</li>
+        <li><strong>Leroy Merlin :</strong> conditions tarifaires à négocier avant engagement — ne pas subir le pricing</li>
+        <li><strong>Délai Board US :</strong> sans accord de principe Yong au 06/07, le Board ne peut être présenté</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="alert-box">⚠️ Point de bascule critique : si Yong signe avec Gaviota avant le 30/06, Dickson perd l'accès à Leroy Merlin et voit Gaviota renforcer son pouvoir de négociation sur les toiles. La fenêtre d'action se ferme en juin 2025.</div>
+
+  <p class="section-label">Recommandation finale</p>
+  <div class="info-box" style="font-size:0.88rem; line-height:1.7;">
+    <strong>Verdict :</strong> Le marché justifie l'investissement — CAGR +6,8%, accès GSB prouvé, Sunbrella différenciant. La menace Gaviota rend l'action urgente. Le scénario A est recommandé sous conditions : diagnostic financier positif, gouvernance contractualisée et alignement total de Yong avant le Board du 20/07. Un grand marché n'est pas forcément un bon marché — ici, c'est la gouvernance et la rapidité qui font la différence.
+  </div>
+
+</div>
+
+
+<!-- ══════════ ONGLET YLNM ══════════ -->
+<div id="tab-ylnm" class="tab-content">
+
+  <p class="section-label">YLNM — Tête de groupe</p>
+  <div class="info-box">ℹ️ YLNM est la holding faîtière du groupe Yong LI. Elle contrôle Ici Store Groupe, qui contrôle elle-même Store Direct Usine et Qualivolet. C'est donc à ce niveau que se situent les décisions stratégiques ultimes — et la vraie structure de gouvernance à comprendre avant tout engagement.</div>
+
+  <div class="two-col" style="margin-bottom:32px;">
+    <div class="card">
+      <h3>Identité juridique YLNM</h3>
+      <ul class="card-list">
+        <li><strong>Dénomination :</strong> YLNM</li>
+        <li><strong>Forme :</strong> SAS (Société par Actions Simplifiée)</li>
+        <li><strong>SIREN :</strong> 922 237 284</li>
+        <li><strong>Capital social :</strong> 385 000 €</li>
+        <li><strong>Siège actuel :</strong> 816A Route d'Avignon, ZA La Tapy, 84170 Monteux (depuis jan. 2024)</li>
+        <li><strong>Siège précédent :</strong> 428 Chemin des Broutières, 84130 Le Pontet</li>
+        <li><strong>RCS :</strong> Avignon</li>
+        <li><strong>Dirigeant :</strong> Yong LI (identifié comme bénéficiaire effectif)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Rôle stratégique</h3>
+      <ul class="card-list">
+        <li>YLNM est la <strong>société mère ultime</strong> du groupe — au-dessus d'Ici Store Groupe</li>
+        <li>Elle détient Ici Store Groupe en tant qu'actionnaire direct</li>
+        <li>Ici Store Groupe détient à son tour Store Direct Usine et Qualivolet</li>
+        <li>YLNM est également en relation avec <strong>ISG</strong> (actionnariat identifié) et <strong>Uniproject</strong> (relation inconnue)</li>
+        <li>Toute décision de cession ou de partenariat implique nécessairement <strong>YLNM</strong></li>
+        <li>C'est à ce niveau que se situe le <strong>vrai pouvoir de décision de Yong LI</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="section-label">Architecture du groupe — cartographie</p>
+  <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:28px 24px; margin-bottom:32px;">
+
+    <!-- Niveau 0 : YLNM -->
+    <div style="display:flex; justify-content:center; margin-bottom:16px;">
+      <div style="background:var(--purple-dim); border:1px solid rgba(155,109,255,0.4); border-radius:8px; padding:14px 32px; text-align:center; min-width:220px;">
+        <div style="font-size:0.7rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--purple); margin-bottom:4px;">Tête de groupe</div>
+        <div style="font-size:1rem; font-weight:700; color:var(--text);">YLNM</div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">SAS · 922 237 284 · Yong LI</div>
+      </div>
+    </div>
+
+    <!-- Flèche -->
+    <div style="display:flex; justify-content:center; color:var(--text-dim); margin-bottom:16px; font-size:1.2rem;">↓</div>
+
+    <!-- Niveau 1 : Ici Store Groupe -->
+    <div style="display:flex; justify-content:center; margin-bottom:16px;">
+      <div style="background:var(--cyan-dim); border:1px solid rgba(0,200,212,0.35); border-radius:8px; padding:14px 32px; text-align:center; min-width:220px;">
+        <div style="font-size:0.7rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--cyan); margin-bottom:4px;">Holding intermédiaire</div>
+        <div style="font-size:1rem; font-weight:700; color:var(--text);">ICI STORE GROUPE</div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">SAS · 921 037 875 · Capital 385 000 €</div>
+      </div>
+    </div>
+
+    <!-- Flèches vers filiales -->
+    <div style="display:flex; justify-content:center; gap:120px; color:var(--text-dim); margin-bottom:16px; font-size:1.1rem;">
+      <span>↙</span><span>↘</span>
+    </div>
+
+    <!-- Niveau 2 : filiales opérationnelles -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+      <div style="background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:16px 18px;">
+        <div style="font-size:0.7rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--amber); margin-bottom:6px;">Filiale opérationnelle — Sud</div>
+        <div style="font-size:0.95rem; font-weight:700; color:var(--text); margin-bottom:4px;">STORE DIRECT USINE</div>
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">SARL · 538 118 126 · Capital 50 000 €</div>
+        <ul style="list-style:none; font-size:0.8rem; color:var(--text);">
+          <li style="padding:3px 0; padding-left:12px; position:relative;"><span style="position:absolute;left:0;color:var(--cyan);">›</span> Usine fabrication 3 000 m² à Monteux</li>
+          <li style="padding:3px 0; padding-left:12px; position:relative;"><span style="position:absolute;left:0;color:var(--cyan);">›</span> 8 showrooms France (Avignon, Lyon, Paris…)</li>
+          <li style="padding:3px 0; padding-left:12px; position:relative;"><span style="position:absolute;left:0;color:var(--cyan);">›</span> Fournisseur officiel Leroy Merlin / Weldom</li>
+          <li style="padding:3px 0; padding-left:12px; position:relative;"><span style="position:absolute;left:0;color:var(--cyan);">›</span> Toiles Dickson® exclusivement</li>
+        </ul>
+      </div>
+      <div style="background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:16px 18px;">
+        <div style="font-size:0.7rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--amber); margin-bottom:6px;">Filiale opérationnelle — Nord</div>
+        <div style="font-size:0.95rem; font-weight:700; color:var(--text); margin-bottom:4px;">QUALIVOLET</div>
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">SAS · 907 798 656 · Capital 100 000 € · Présidente : Shuhua HU</div>
+        <ul style="list-style:none; font-size:0.8rem; color:var(--text);">
+          <li style="padding:3px 0; padding-left:12px; position:relative;"><span style="position:absolute;left:0;color:var(--cyan);">›</span> Usine + showroom 1 600 m² à Saint-Ouen-l'Aumône (95)</li>
+          <li style="padding:3px 0; padding-left:12px; position:relative;"><span style="position:absolute;left:0;color:var(--cyan);">›</span> Spécialiste volets roulants sur mesure made in France</li>
+          <li style="padding:3px 0; padding-left:12px; position:relative;"><span style="position:absolute;left:0;color:var(--cyan);">›</span> CA 2023 : 559 969 € · Résultat net : 18 736 €</li>
+          <li style="padding:3px 0; padding-left:12px; position:relative;"><span style="position:absolute;left:0;color:var(--cyan);">›</span> 3-5 salariés · Issu de Ici Store depuis 10+ ans</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Relations périphériques -->
+    <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:16px;">
+      <div style="font-size:0.7rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px;">Relations périphériques identifiées (source : Pappers)</div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <div style="background:var(--surface2); border:1px solid var(--border); border-radius:6px; padding:8px 14px; font-size:0.78rem;">
+          <span style="color:var(--text-muted);">YLNM ↔ </span><span style="color:var(--text);">ISG</span><span style="margin-left:6px;" class="pill pill-purple">Actionnariat</span>
+        </div>
+        <div style="background:var(--surface2); border:1px solid var(--border); border-radius:6px; padding:8px 14px; font-size:0.78rem;">
+          <span style="color:var(--text-muted);">YLNM ↔ </span><span style="color:var(--text);">UNIPROJECT (Bastien Chauvin)</span><span style="margin-left:6px;" class="pill pill-amber">Relation inconnue</span>
+        </div>
+        <div style="background:var(--surface2); border:1px solid var(--border); border-radius:6px; padding:8px 14px; font-size:0.78rem;">
+          <span style="color:var(--text-muted);">Store Direct Usine ↔ </span><span style="color:var(--text);">ICI STORE LYON</span><span style="margin-left:6px;" class="pill pill-cyan">Banque commune</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="section-label">Qualivolet — filiale Nord en détail</p>
+  <div class="two-col">
+    <div class="card">
+      <h3>Profil Qualivolet</h3>
+      <ul class="card-list">
+        <li><strong>Origine :</strong> créée dans le prolongement d'Ici Store — "C'est avec Ici Store que nous avons démarré notre activité depuis plus de 10 ans"</li>
+        <li><strong>Dirigeante :</strong> Shuhua HU (co-dirigeante de Store Direct Usine également)</li>
+        <li><strong>Site :</strong> qualivolet.com — marque distincte mais même ADN produit</li>
+        <li><strong>Usine :</strong> 1 300 m² à Saint-Ouen-l'Aumône + showroom 1 600 m²</li>
+        <li><strong>Effectif :</strong> 3-5 salariés (2023) — structure légère</li>
+        <li><strong>CA 2023 :</strong> 559 969 € — Résultat net : 18 736 €</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Implications stratégiques pour Dickson</h3>
+      <ul class="card-list">
+        <li>Le groupe est <strong>plus large qu'il n'y paraît</strong> : deux usines, deux marques, présence Nord + Sud</li>
+        <li>Qualivolet = couverture IDF/Paris — marché dense et stratégique pour le DIY</li>
+        <li>Shuhua HU est co-dirigeante des deux filiales — <strong>interlocutrice clé à identifier</strong> pour la gouvernance</li>
+        <li>La présence de Bastien Chauvin via Uniproject suggère des <strong>intérêts extérieurs à cartographier</strong></li>
+        <li>Toute offre de Dickson doit prendre en compte <strong>l'ensemble du groupe</strong>, pas uniquement Store Direct Usine</li>
+        <li>YLNM comme holding faîtière = <strong>c'est avec YLNM que se joue la décision finale</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="section-label">Points d'attention pour la négociation</p>
+  <table class="data-table">
+    <thead>
+      <tr><th>Entité</th><th>Rôle dans le dossier</th><th>Risque spécifique</th><th>Action requise</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>YLNM</td><td>Holding faîtière, décision ultime</td><td>Accord signé sans YLNM = accord non valable</td><td><span class="pill pill-red">Identifier le périmètre légal</span></td></tr>
+      <tr><td>Ici Store Groupe</td><td>Holding intermédiaire, actionnaire SDU + QV</td><td>Restructuration possible sans préavis</td><td><span class="pill pill-amber">Due diligence holding</span></td></tr>
+      <tr><td>Store Direct Usine</td><td>Entité opérationnelle cœur de métier</td><td>Dette conséquente, bilan confidentiel</td><td><span class="pill pill-red">Diagnostic Ghislain 30/06</span></td></tr>
+      <tr><td>Qualivolet</td><td>Filiale Nord — volets roulants IDF</td><td>Incluse ou non dans l'accord ?</td><td><span class="pill pill-amber">Clarifier le périmètre</span></td></tr>
+      <tr><td>ISG (relation YLNM)</td><td>Actionnariat identifié — nature exacte inconnue</td><td>Tiers potentiellement impliqué dans la décision</td><td><span class="pill pill-amber">Creuser avec Yong</span></td></tr>
+      <tr><td>Uniproject / Bastien Chauvin</td><td>Relation inconnue avec YLNM</td><td>Influence extérieure non cartographiée</td><td><span class="pill pill-amber">À identifier avant engagement</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="alert-box">⚠️ <strong>Alerte gouvernance :</strong> Le groupe est structuré sur 3 niveaux (YLNM → Ici Store Groupe → SDU/Qualivolet). Toute négociation ne portant que sur Store Direct Usine sans adresser YLNM risque d'être juridiquement insuffisante. L'accord devra être signé au bon niveau de la chaîne capitalistique.</div>
+
+</div>
+
+
+<!-- ══════════ ONGLET UNIPROJECT ══════════ -->
+<div id="tab-uniproject" class="tab-content">
+
+  <p class="section-label">Uniproject — Identité</p>
+  <div class="warn-box">⚠️ Uniproject est une entité périphérique identifiée via Pappers dans le réseau de YLNM. La nature exacte de la relation entre YLNM et Uniproject reste <strong>non confirmée publiquement</strong>. Les données ci-dessous sont issues de sources légales publiques (BODACC, Pappers, Infonet). Aucune information confidentielle.</div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-val">déc. 2022</div>
+      <div class="kpi-label">Date de création</div>
+      <div class="kpi-sub">13/12/2022</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">277,5 K€</div>
+      <div class="kpi-label">CA 2023</div>
+      <div class="kpi-sub">Données publiques</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">31,5%</div>
+      <div class="kpi-label">Profitabilité 2023</div>
+      <div class="kpi-sub">Résultat net 87,4 K€</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">373,8 K€</div>
+      <div class="kpi-label">Trésorerie 2024</div>
+      <div class="kpi-sub">Structure saine</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>Identité juridique</h3>
+      <ul class="card-list">
+        <li><strong>Dénomination :</strong> UNIPROJECT</li>
+        <li><strong>Forme :</strong> SARL</li>
+        <li><strong>SIREN :</strong> 922 482 716</li>
+        <li><strong>Capital :</strong> 20 000 €</li>
+        <li><strong>Siège :</strong> 102 avenue des Champs-Élysées, 75008 Paris</li>
+        <li><strong>RCS :</strong> Paris</li>
+        <li><strong>Code APE :</strong> 6420Z — Activités des sociétés holding</li>
+        <li><strong>Gérant :</strong> Bastien Chauvin (né en juillet 1990, domicilié à Rochefort-du-Gard, 30650)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Profil financier (données publiques)</h3>
+      <ul class="card-list">
+        <li><strong>CA 2023 :</strong> 277 500 € — activité de holding modeste</li>
+        <li><strong>Résultat net 2023 :</strong> 87 360 € — profitabilité de 31,5%</li>
+        <li><strong>Trésorerie 2024 :</strong> 373 830 € — structure financière solide au regard de la taille</li>
+        <li><strong>Comptes :</strong> publics, pas de confidentialité totale déposée</li>
+        <li><strong>Procédures collectives :</strong> aucune identifiée</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="section-label">Bastien Chauvin — Profil du dirigeant</p>
+  <div class="two-col">
+    <div class="card">
+      <h3>Mandats identifiés (source : Pappers / Societe.com)</h3>
+      <ul class="card-list">
+        <li><strong>Uniproject</strong> (SARL, 922 482 716) — Gérant · Holding, Paris 8e</li>
+        <li><strong>Chauvin Family</strong> (SCI, 912 233 343) — Gérant · Foncier/immobilier, Rochefort-du-Gard</li>
+        <li><strong>Chauvin Group</strong> — Président</li>
+        <li><strong>My Tennis Player</strong> (SAS) — Président · Portail internet, CA 277,5 K€</li>
+        <li><strong>Unipros</strong> (SAS à capital variable) — Ex-Président (2020–2024), puis CA · Aide à domicile</li>
+        <li><strong>Uniplace, Unijardin, Uniapp, Unidomus, Unimmo, Uniway…</strong> — Mandats multiples via Uniproject comme entité présidente</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Caractéristiques du profil</h3>
+      <ul class="card-list">
+        <li>Serial entrepreneur — <strong>8 mandats actifs identifiés</strong>, tous sous l'univers "Uni-"</li>
+        <li>Profil <strong>holding multi-secteurs</strong> : services, immobilier, digital, aide à domicile, tennis</li>
+        <li>Base géographique : <strong>Rochefort-du-Gard (30650)</strong> — Gard, proche Avignon</li>
+        <li>Uniproject utilisée comme <strong>entité-présidente</strong> de plusieurs filiales (Uniplace, Unijardin, Uniapp…)</li>
+        <li>Lien avec <strong>Banque Populaire du Sud</strong> via Uniapp — même banque potentiellement liée à Ici Store Groupe</li>
+        <li>Proximité géographique avec Yong LI (tous deux dans le bassin avignonnais)</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="section-label">Lien avec YLNM — ce qu'on sait et ce qu'on ne sait pas</p>
+  <table class="data-table">
+    <thead>
+      <tr><th>Élément</th><th>Statut</th><th>Source</th><th>Interprétation possible</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Relation YLNM ↔ Uniproject</td>
+        <td><span class="pill pill-amber">Relation inconnue</span></td>
+        <td>Pappers — actes publiés</td>
+        <td>Relation capitalistique ou opérationnelle non précisée dans les actes publics</td>
+      </tr>
+      <tr>
+        <td>Uniproject comme actionnaire de YLNM</td>
+        <td><span class="pill pill-red">Non confirmé</span></td>
+        <td>Bénéficiaires effectifs restreints (loi juillet 2024)</td>
+        <td>Possible mais inaccessible publiquement depuis juil. 2024</td>
+      </tr>
+      <tr>
+        <td>Bastien Chauvin proche d'Avignon</td>
+        <td><span class="pill pill-green">Confirmé</span></td>
+        <td>Adresse déclarée : Rochefort-du-Gard (30)</td>
+        <td>Proximité géographique avec Yong LI et le groupe Ici Store</td>
+      </tr>
+      <tr>
+        <td>Uniproject = holding multi-filiales</td>
+        <td><span class="pill pill-green">Confirmé</span></td>
+        <td>BODACC / Pappers — multiples actes de nomination</td>
+        <td>Structure d'investissement active, pas une coquille vide</td>
+      </tr>
+      <tr>
+        <td>Lien capitalistique direct avec Ici Store Groupe</td>
+        <td><span class="pill pill-red">Non confirmé</span></td>
+        <td>Aucun acte public ne l'établit directement</td>
+        <td>La relation est via YLNM — à clarifier avec Yong LI</td>
+      </tr>
+      <tr>
+        <td>Uniproject a été président d'Unipros (aide à domicile)</td>
+        <td><span class="pill pill-green">Confirmé</span></td>
+        <td>BODACC B n°20240176 — fév. 2024</td>
+        <td>Uniproject intervient comme entité managériale dans d'autres sociétés</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="section-label">Réseau Uniproject — filiales et participations connues</p>
+  <div class="network">
+    <div class="net-node central">
+      <div class="net-node-name">Uniproject</div>
+      <div class="net-node-role">SARL · Holding · 102 av. Champs-Élysées, Paris 8e · Gérant : Bastien Chauvin</div>
+      <div class="net-node-rel"><span class="pill pill-purple">Pivot du réseau</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">Chauvin Group</div>
+      <div class="net-node-role">Structure faîtière de Bastien Chauvin — direction commune avec Uniproject</div>
+      <div class="net-node-rel"><span class="pill pill-cyan">Direction commune</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">Chauvin Family</div>
+      <div class="net-node-role">SCI foncière · Rochefort-du-Gard · Gérant : Bastien Chauvin</div>
+      <div class="net-node-rel"><span class="pill pill-amber">Foncier</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">Unipros</div>
+      <div class="net-node-role">SCIC · Aide à domicile · Ex-présidé par Uniproject jusqu'en juillet 2024</div>
+      <div class="net-node-rel"><span class="pill pill-green">Ex-filiale</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">Uniplace / Unijardin</div>
+      <div class="net-node-role">SASU · Services locaux (jardinage, entretien) · Présidées par Uniproject</div>
+      <div class="net-node-rel"><span class="pill pill-amber">Filiales services</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">Uniapp</div>
+      <div class="net-node-role">Holding · Président : Uniproject · DG : XQ Group · Banque Populaire du Sud</div>
+      <div class="net-node-rel"><span class="pill pill-purple">Participation</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">My Tennis Player</div>
+      <div class="net-node-role">SAS · Portail internet tennis · Président : Bastien Chauvin · CA 277,5 K€</div>
+      <div class="net-node-rel"><span class="pill pill-cyan">Digital</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">YLNM</div>
+      <div class="net-node-role">Holding faîtière Ici Store · Relation avec Uniproject identifiée dans actes YLNM</div>
+      <div class="net-node-rel"><span class="pill pill-red">Relation à clarifier</span></div>
+    </div>
+    <div class="net-node">
+      <div class="net-node-name">Unidomus / Unimmo</div>
+      <div class="net-node-role">Entités immobilières / foncières dans le réseau Chauvin — direction commune</div>
+      <div class="net-node-rel"><span class="pill pill-amber">Foncier / immo</span></div>
+    </div>
+  </div>
+
+  <div class="alert-box" style="margin-top:24px;">⚠️ <strong>Point de vigilance pour Dickson :</strong> La présence d'Uniproject dans le réseau YLNM — même si la nature exacte du lien reste inconnue — signifie qu'un tiers extérieur (Bastien Chauvin) pourrait avoir des droits ou intérêts dans la chaîne capitalistique au-dessus d'Ici Store Groupe. Avant tout engagement contractuel, il est impératif de <strong>cartographier l'actionnariat complet de YLNM</strong> via une due diligence juridique formelle, notamment depuis la restriction des bénéficiaires effectifs (juillet 2024).</div>
+
+</div>
+
+</main>
+
+<script>
+  function switchTab(name) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
