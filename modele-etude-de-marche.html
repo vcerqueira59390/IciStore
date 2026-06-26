@@ -22,6 +22,17 @@
   4. La structure (TAM/SAM/SOM, PESTEL, Porter 5+1, Pricing Power, Matrice
      des risques) est un cadre méthodologique standard : conservez les
      intitulés de cadre, ne remplacez que les données et analyses.
+  5. App locale intégrée : tous les textes entre crochets sont directement
+     éditables dans le navigateur (cliquez et tapez). La saisie est
+     sauvegardée automatiquement dans le stockage local du navigateur
+     (localStorage), propre à cet appareil/navigateur. Utilisez le bouton
+     « Exporter JSON » (bas de l'écran) pour sauvegarder vos données dans
+     un fichier — placez ce fichier dans un dossier synchronisé (iCloud
+     Drive, Google Drive, Dropbox...) pour le sauvegarder sur votre cloud.
+     Le bouton « Importer JSON » recharge un fichier exporté pour
+     reprendre l'édition sur un autre appareil ou après un nettoyage du
+     navigateur. (Le radar Porter en SVG n'est pas concerné par cette
+     édition automatique ; modifiez-le à la main, cf. point 3.)
 -->
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -278,6 +289,20 @@ footer strong{color:rgba(200,212,216,0.9)}
   .mg{grid-template-columns:50px repeat(5,1fr);gap:3px}
   .mc{min-height:65px;padding:4px}
   .rcm{font-size:8px;padding:2px 5px}
+  .tpl-toolbar{left:12px;right:12px;bottom:12px;flex-wrap:wrap}
+}
+
+/* === App locale : champs éditables + barre d'outils (voir MODE D'EMPLOI, point 5) === */
+.tpl-field{display:inline;border-bottom:1px dashed var(--accent);background:rgba(209,83,83,0.07);border-radius:3px;padding:0 2px;cursor:text;outline:none}
+.tpl-field:hover{background:rgba(209,83,83,0.12)}
+.tpl-field:focus{background:rgba(209,83,83,0.18);border-bottom-style:solid}
+.tpl-toolbar{position:fixed;bottom:18px;right:18px;z-index:10000;display:flex;align-items:center;gap:10px;background:rgba(37,52,57,0.95);backdrop-filter:blur(8px);border-radius:var(--r-md);padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,0.25)}
+.tpl-status{font-size:11px;color:rgba(255,255,255,0.7);white-space:nowrap}
+.tpl-toolbar button{font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:#fff;border-radius:7px;padding:7px 12px;cursor:pointer;white-space:nowrap;transition:background .15s}
+.tpl-toolbar button:hover{background:rgba(255,255,255,0.18)}
+@media print{
+  .tpl-toolbar{display:none}
+  .tpl-field{border-bottom:none;background:none}
 }
 </style>
 </head>
@@ -1005,6 +1030,13 @@ footer strong{color:rgba(200,212,216,0.9)}
   </p>
 </footer>
 
+<div class="tpl-toolbar" id="tplToolbar">
+  <span class="tpl-status" id="tplStatus">Édition locale active</span>
+  <button type="button" id="tplExportBtn">⬇️ Exporter JSON</button>
+  <button type="button" id="tplImportBtn">⬆️ Importer JSON</button>
+  <input type="file" id="tplImportInput" accept="application/json" hidden>
+</div>
+
 <script>
 const hamburger=document.getElementById('hamburger');
 const mobileNav=document.getElementById('mobileNav');
@@ -1033,6 +1065,130 @@ document.querySelectorAll('.kpi').forEach((el,i)=>{
   el.style.transition=`opacity .4s ease ${i*.1}s, transform .4s ease ${i*.1}s`;
   obs.observe(el);
 });
+
+/* === App locale : transforme chaque [placeholder] en champ éditable, ===
+   === sauvegarde dans localStorage, export/import JSON (cf. MODE D'EMPLOI #5) === */
+(function(){
+  const STORAGE_KEY='modeleEtudeMarche:v1';
+  const fields=[];
+  let counter=0;
+
+  function isInExcludedAncestor(node){
+    let el=node.parentElement;
+    while(el){
+      const tag=el.tagName;
+      if(tag==='SVG'||tag==='SCRIPT'||tag==='STYLE'||el.id==='tplToolbar') return true;
+      el=el.parentElement;
+    }
+    return false;
+  }
+
+  function wrapPlaceholders(textNode){
+    const text=textNode.nodeValue;
+    const re=/\[[^\[\]]+\]/g;
+    let match,lastIndex=0,found=false;
+    const frag=document.createDocumentFragment();
+    while((match=re.exec(text))){
+      found=true;
+      if(match.index>lastIndex) frag.appendChild(document.createTextNode(text.slice(lastIndex,match.index)));
+      const span=document.createElement('span');
+      span.className='tpl-field';
+      span.contentEditable='true';
+      span.spellcheck=false;
+      span.dataset.key='p'+(counter++);
+      span.dataset.original=match[0];
+      span.textContent=match[0];
+      frag.appendChild(span);
+      fields.push(span);
+      lastIndex=re.lastIndex;
+    }
+    if(!found) return;
+    if(lastIndex<text.length) frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+    textNode.parentNode.replaceChild(frag,textNode);
+  }
+
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
+    acceptNode(node){
+      if(!node.nodeValue.includes('[')) return NodeFilter.FILTER_SKIP;
+      if(isInExcludedAncestor(node)) return NodeFilter.FILTER_SKIP;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const textNodes=[];
+  let n;
+  while((n=walker.nextNode())) textNodes.push(n);
+  textNodes.forEach(wrapPlaceholders);
+
+  function buildPayload(){
+    const data={};
+    fields.forEach(span=>{data[span.dataset.key]={original:span.dataset.original,value:span.textContent}});
+    return {savedAt:new Date().toISOString(),fields:data};
+  }
+  function applyPayload(payload){
+    if(!payload||!payload.fields) return;
+    fields.forEach(span=>{
+      const f=payload.fields[span.dataset.key];
+      if(f&&typeof f.value==='string') span.textContent=f.value;
+    });
+  }
+
+  const statusEl=document.getElementById('tplStatus');
+  function setStatus(msg){ if(statusEl) statusEl.textContent=msg; }
+
+  try{
+    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(saved){ applyPayload(saved); setStatus('Données locales chargées · '+new Date(saved.savedAt).toLocaleString('fr-FR')); }
+  }catch(e){ /* données locales absentes ou invalides */ }
+
+  let saveTimer=null;
+  function scheduleSave(){
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(()=>{
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(buildPayload()));
+      setStatus('Sauvegardé localement · '+new Date().toLocaleTimeString('fr-FR'));
+    },500);
+  }
+  document.body.addEventListener('input',e=>{
+    if(e.target.classList&&e.target.classList.contains('tpl-field')) scheduleSave();
+  });
+
+  const exportBtn=document.getElementById('tplExportBtn');
+  if(exportBtn) exportBtn.addEventListener('click',()=>{
+    const blob=new Blob([JSON.stringify(buildPayload(),null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='etude-de-marche-donnees.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setStatus('Exporté · '+new Date().toLocaleTimeString('fr-FR'));
+  });
+
+  const importBtn=document.getElementById('tplImportBtn');
+  const importInput=document.getElementById('tplImportInput');
+  if(importBtn&&importInput){
+    importBtn.addEventListener('click',()=>importInput.click());
+    importInput.addEventListener('change',()=>{
+      const file=importInput.files[0];
+      if(!file) return;
+      const reader=new FileReader();
+      reader.onload=()=>{
+        try{
+          const payload=JSON.parse(reader.result);
+          applyPayload(payload);
+          localStorage.setItem(STORAGE_KEY,JSON.stringify(payload));
+          setStatus('Importé · '+new Date().toLocaleTimeString('fr-FR'));
+        }catch(err){
+          setStatus('Erreur : fichier JSON invalide');
+        }
+        importInput.value='';
+      };
+      reader.readAsText(file);
+    });
+  }
+})();
 </script>
 </body>
 </html>
