@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[MARQUE] · Marché de [Catégorie de produit] [Zone] [Année]</title>
+<!--
+  MODÈLE D'ÉTUDE DE MARCHÉ — MODE D'EMPLOI
+  ==========================================
+  1. Remplacez tous les textes entre crochets [comme ceci] par votre contenu.
+  2. Couleur de marque : changez --accent (et --red, qui pointe sur la même
+     teinte) dans :root ci-dessous. Les autres couleurs sémantiques
+     (--gold, --green, --orange, --sky, --purple) servent aux pastilles
+     d'opportunité/risque/neutre dans PESTEL, Porter, etc.
+  3. Le radar Porter (section 04, SVG) est livré par défaut avec les 6 forces
+     à 3/5 (hexagone régulier, neutre). Pour le personnaliser :
+       - rayon (px) = score × 38   (1→38px … 5→190px)
+       - angles, sens horaire depuis le haut : F1=0°, F2=60°, F3=120°,
+         F4=180°, F5=240°, F6=300°
+       - x = rayon × sin(angle) ; y = -rayon × cos(angle)
+     Recalculez le points="..." du <polygon> et la position des <circle>.
+  4. La structure (TAM/SAM/SOM, PESTEL, Porter 5+1, Pricing Power, Matrice
+     des risques) est un cadre méthodologique standard : conservez les
+     intitulés de cadre, ne remplacez que les données et analyses.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  /* === CHARTE GRAPHIQUE — à adapter à votre marque (ici : fond clair / accent rouge D15353) === */
+  --bg:#F5F3F0;
+  --surface:#FFFFFF;
+  --surface2:#F0EDE8;
+  --border:#E0D8D0;
+  --text:#253439;
+  --muted:#6A7A80;
+  --white:#253439;
+  --accent:#D15353;
+  --gold:#C08030;
+  --green:#3A7050;
+  --red:#D15353;
+  --orange:#C07030;
+  --sky:#3A6880;
+  --purple:#6050A0;
+  --cl-bg:#EDEAE5;
+  --cl-surface:#F5F3F0;
+  --cl-border:#D0C8C0;
+  --cl-text:#253439;
+  --cl-muted:#6A7A80;
+  --sp-xs:4px;--sp-sm:8px;--sp-md:16px;--sp-lg:24px;--sp-xl:40px;--sp-2xl:72px;
+  --nav-h:62px;--r-sm:8px;--r-md:14px;--r-lg:20px;--r-xl:28px;--w:1060px;
+}
+body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--text);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+strong{font-weight:700;color:#253439}
+
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:rgba(245,243,240,0.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:9999;display:flex;align-items:center;padding:0 var(--sp-xl);gap:var(--sp-md)}
+.nav__brand{font-family:'Montserrat',sans-serif;font-size:15px;font-weight:800;color:#1C1814;white-space:nowrap;flex-shrink:0}
+.nav__brand em{color:var(--accent);font-style:normal}
+.nav__links{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none;padding:0 var(--sp-md)}
+.nav__links::-webkit-scrollbar{display:none}
+.nav__link{font-size:11.5px;font-weight:500;color:var(--muted);text-decoration:none;padding:6px 11px;border-radius:var(--r-sm);white-space:nowrap;transition:all .18s}
+.nav__link:hover,.nav__link.is-active{color:#D15353;background:rgba(209,83,83,0.08)}
+.nav__badge{margin-left:auto;flex-shrink:0;background:rgba(209,83,83,0.10);border:1px solid rgba(209,83,83,0.35);color:#D15353;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px}
+.nav__hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:6px;margin-left:auto}
+.nav__hamburger span{display:block;width:22px;height:2px;background:#3A3530;border-radius:2px}
+.nav__mobile{display:none;position:fixed;top:var(--nav-h);left:0;right:0;background:rgba(245,243,240,0.99);border-bottom:1px solid var(--border);padding:var(--sp-md) var(--sp-lg);flex-direction:column;gap:var(--sp-sm);z-index:9998}
+.nav__mobile.is-open{display:flex}
+.nav__mobile .nav__link{font-size:14px;padding:10px 14px}
+
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--nav-h)+var(--sp-2xl)) var(--sp-lg) var(--sp-xl);position:relative;overflow:hidden}
+.hero__bg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 900px 500px at 15% 35%,rgba(209,83,83,0.05) 0%,transparent 65%),radial-gradient(ellipse 700px 400px at 85% 65%,rgba(37,52,57,0.04) 0%,transparent 65%)}
+.hero__grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(209,83,83,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(209,83,83,0.04) 1px,transparent 1px);background-size:64px 64px}
+.hero__content{position:relative;z-index:1;max-width:820px}
+.hero__eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--accent);background:rgba(209,83,83,0.08);border:1px solid rgba(209,83,83,0.25);padding:5px 14px;border-radius:20px;margin-bottom:var(--sp-xl)}
+.hero__title{font-family:'Montserrat',sans-serif;font-size:clamp(2rem,5.5vw,3.8rem);font-weight:800;color:#253439;line-height:1.1;letter-spacing:-1px;margin-bottom:var(--sp-lg)}
+.hero__title span{color:#D15353}
+.hero__sub{font-size:clamp(13px,1.5vw,15px);color:var(--muted);font-weight:400;max-width:640px;margin:0 auto var(--sp-xl);line-height:1.75}
+.hero__kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-md);margin-bottom:var(--sp-xl)}
+.kpi{background:#FFFFFF;border:1px solid var(--border);border-radius:var(--r-md);padding:var(--sp-lg) var(--sp-md);transition:border-color .2s,transform .2s;box-shadow:0 2px 8px rgba(37,52,57,0.06)}
+.kpi:hover{border-color:rgba(209,83,83,0.3);transform:translateY(-2px);box-shadow:0 4px 16px rgba(209,83,83,0.12)}
+.kpi__val{font-family:'Montserrat',sans-serif;font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:800;color:#D15353;margin-bottom:4px;line-height:1}
+.kpi__label{font-size:11px;color:var(--muted);font-weight:400;line-height:1.35}
+.hero__verdict{display:inline-flex;align-items:center;gap:var(--sp-lg);background:#FFFFFF;border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-lg) var(--sp-xl);box-shadow:0 4px 20px rgba(37,52,57,0.10)}
+.verdict__score{font-family:'Montserrat',sans-serif;font-size:3.5rem;font-weight:900;color:#D15353;line-height:1}
+.verdict__title{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;color:#1C1814;margin-bottom:4px;letter-spacing:.5px;text-transform:uppercase}
+.verdict__desc{font-size:12px;color:var(--muted);font-weight:300;line-height:1.5}
+.hero__scroll{position:absolute;bottom:var(--sp-xl);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:9px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;animation:bounceY 2.2s ease-in-out infinite}
+.hero__scroll-arrow{width:16px;height:16px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
+@keyframes bounceY{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(7px)}}
+
+.section{padding:var(--sp-2xl) var(--sp-lg)}
+.section__inner{max-width:var(--w);margin:0 auto}
+.section__eyebrow{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#D15353;margin-bottom:var(--sp-sm)}
+.section__title{font-family:'Montserrat',sans-serif;font-size:clamp(1.4rem,3vw,2.2rem);font-weight:800;color:#D15353;margin-bottom:var(--sp-sm);text-transform:uppercase;letter-spacing:1px}
+.section__desc{font-size:14px;color:var(--muted);font-weight:400;max-width:580px;margin-bottom:var(--sp-xl);line-height:1.7}
+.divider{height:1px;background:var(--border);max-width:var(--w);margin:0 auto}
+.panel{border-radius:var(--r-lg);border:1px solid var(--border);overflow:hidden;margin-bottom:var(--sp-lg)}
+.panel--dark{background:var(--surface);box-shadow:0 2px 12px rgba(58,53,48,0.06)}
+.panel--light{background:var(--cl-bg);color:var(--cl-text);box-shadow:0 2px 12px rgba(58,53,48,0.05)}
+.panel__body{padding:var(--sp-xl)}
+.panel__body--sm{padding:var(--sp-lg)}
+
+.tabs{display:flex;gap:var(--sp-sm);margin-bottom:var(--sp-md);flex-wrap:wrap}
+.tab-btn{font-size:11px;font-weight:600;padding:7px 16px;border-radius:var(--r-sm);border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .18s;letter-spacing:.5px;text-transform:uppercase}
+.tab-btn:hover,.tab-btn.is-active{background:#D15353;border-color:#D15353;color:#FFFFFF}
+.tab-panel{display:none}
+.tab-panel.is-active{display:block}
+
+.dt{width:100%;border-collapse:collapse;font-size:13px}
+.dt thead tr{background:#253439}
+.dt thead th{font-family:'Montserrat',sans-serif;font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#C8BEA8;padding:12px 16px;text-align:left;border-bottom:1px solid var(--border)}
+.dt tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+.dt tbody tr:hover{background:rgba(91,117,83,0.04)}
+.dt tbody tr:last-child{border-bottom:none}
+.dt tbody td{padding:13px 16px;vertical-align:middle;color:var(--text);font-size:13px}
+.dtl{width:100%;border-collapse:collapse;font-size:13px}
+.dtl thead tr{background:#253439}
+.dtl thead th{font-family:'Montserrat',sans-serif;font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#C8BEA8;padding:12px 16px;text-align:left;border-bottom:1px solid var(--cl-border)}
+.dtl tbody tr{border-bottom:1px solid var(--cl-border);transition:background .15s}
+.dtl tbody tr:hover{background:rgba(91,117,83,0.05)}
+.dtl tbody tr:last-child{border-bottom:none}
+.dtl tbody td{padding:13px 16px;vertical-align:middle;color:var(--cl-text)}
+
+.funnel{display:flex;flex-direction:column;align-items:center;margin-bottom:var(--sp-xl)}
+.fl{display:flex;align-items:center;justify-content:space-between;border-radius:var(--r-md);padding:18px 24px;transition:transform .2s;cursor:default;width:100%}
+.fl:hover{transform:scale(1.01)}
+.fl.tam{background:linear-gradient(135deg,#253439,#2E4048);box-shadow:0 6px 20px rgba(37,52,57,0.2)}
+.fl.sam{width:80%;background:linear-gradient(135deg,#D15353,#B03030);margin-top:-5px;z-index:1}
+.fl.som{width:54%;background:linear-gradient(135deg,#4A7090,#3A5878);margin-top:-5px;z-index:2}
+.fb{font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:rgba(255,255,255,0.9);min-width:55px}
+.fi{flex:1;padding:0 var(--sp-md)}
+.fn{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-bottom:2px}
+.fd{font-size:12px;color:rgba(255,255,255,0.75);font-weight:300}
+.fv{text-align:right}
+.fa{font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:white}
+.fs{font-size:11px;color:rgba(255,255,255,0.55);font-weight:300}
+
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-md)}
+.pc{background:#FFFFFF;border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;transition:transform .2s,box-shadow .2s;box-shadow:0 2px 8px rgba(37,52,57,0.06)}
+.pc:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(58,53,48,0.12)}
+.pc__head{padding:18px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--surface2)}
+.pb{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-size:18px;font-weight:800;color:white;flex-shrink:0}
+.pc__title{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;color:#1C1814}
+.pc__label{font-size:8px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.pc__body{padding:16px 20px 20px}
+.pf{display:flex;gap:9px;margin-bottom:11px}
+.pf:last-child{margin-bottom:0}
+.pd{width:6px;height:6px;border-radius:50%;margin-top:7px;flex-shrink:0}
+.pt{font-size:12px;font-weight:600;color:#253439;margin-bottom:2px}
+.ps{font-size:11px;color:var(--muted);line-height:1.6;font-weight:400}
+.ptr{display:flex;gap:5px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:12px}
+.to{background:rgba(91,117,83,0.12);color:#3D6B48;border:1px solid rgba(91,117,83,0.3)}
+.tr{background:rgba(139,58,58,0.10);color:#8B3A3A;border:1px solid rgba(139,58,58,0.3)}
+.tn{background:rgba(58,96,112,0.10);color:#3A6070;border:1px solid rgba(58,96,112,0.25)}
+.psr{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:var(--sp-lg)}
+.psi{text-align:center;padding:12px 6px;border-radius:var(--r-sm)}
+.psl{font-family:'Montserrat',sans-serif;font-size:22px;font-weight:600;margin-bottom:2px}
+.psc{font-family:'Montserrat',sans-serif;font-size:24px;font-weight:600;margin-bottom:2px}
+.psn{font-size:9px;color:var(--muted);letter-spacing:.5px}
+
+.at{width:100%;border-collapse:collapse}
+.at thead th{background:#253439;font-family:'Montserrat',sans-serif;font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#C8BEA8;padding:12px 16px;text-align:left;border:1px solid #3A3530}
+.at tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+.at tbody tr:hover{background:rgba(91,117,83,0.05)}
+.at tbody td{padding:14px 16px;vertical-align:middle;color:var(--text);border:1px solid var(--border)}
+.at .cr td{background:rgba(91,117,83,0.08);font-family:'Montserrat',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border-left:3px solid var(--accent)}
+.sc{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-size:16px;font-weight:800;color:white}
+.s5{background:#1A7030}.s4{background:#27A050}.s3{background:#C08010}.s2{background:#C05020}.s1{background:#A01010}
+.str{color:var(--gold);font-size:12px}
+.tr-total td{background:#253439;color:#F0F6F8;font-weight:700;font-size:14px;padding:16px;border:1px solid rgba(255,255,255,0.1)}
+
+.porterg{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-md)}
+.pcard{background:#FFFFFF;border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;transition:transform .2s,box-shadow .2s;box-shadow:0 2px 8px rgba(58,53,48,0.06)}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(58,53,48,0.14)}
+.pband{height:4px}
+.pinner{padding:18px 18px 20px}
+.phead{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:8px}
+.pnum{font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;color:var(--muted);opacity:.5}
+.ptitle{font-family:'Montserrat',sans-serif;font-size:14px;font-weight:600;color:#1C1814;line-height:1.2}
+.psub{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px}
+.pint{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.pip{width:14px;height:5px;border-radius:2px}
+.pip.on{opacity:1}.pip.off{background:rgba(255,255,255,0.1);opacity:.18}
+.pilabel{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.piv{display:inline-block;font-size:10px;font-weight:700;padding:2px 9px;border-radius:12px;margin-left:auto}
+.pdiv{height:1px;background:var(--border);margin:12px 0}
+.pfac{display:flex;gap:8px;margin-bottom:10px}
+.pfac:last-child{margin-bottom:0}
+.pfdot{width:5px;height:5px;border-radius:50%;margin-top:7px;flex-shrink:0}
+.pfti{font-size:12px;font-weight:600;color:#253439;margin-bottom:1px}
+.pfd{font-size:11px;color:var(--muted);line-height:1.55;font-weight:400}
+.pimp{margin-top:12px;padding:9px 11px;border-radius:7px;background:var(--surface2);border-left:3px solid;font-size:11px;color:var(--muted);font-style:italic;line-height:1.5}
+
+.ppg{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--sp-md)}
+.ppc{background:#FFFFFF;border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-lg);transition:transform .2s,box-shadow .2s;box-shadow:0 2px 8px rgba(58,53,48,0.06)}
+.ppc:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(58,53,48,0.12)}
+.ppch{display:flex;align-items:center;gap:12px;margin-bottom:var(--sp-md)}
+.ppci{font-size:24px}
+.ppcn{font-family:'Montserrat',sans-serif;font-size:14px;font-weight:600;color:#1C1814;margin-bottom:2px}
+.ppcs{font-size:11px;color:var(--muted);font-weight:400}
+.ppcs2{font-family:'Montserrat',sans-serif;font-size:28px;font-weight:800;margin-left:auto}
+.ppbar{height:4px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:var(--sp-sm)}
+.ppfill{height:100%;border-radius:3px}
+.ppcc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ppcc__s{font-family:'Montserrat',sans-serif;font-size:15px;font-weight:800;text-align:center}
+.ppcc__l{font-size:9px;color:var(--muted);font-weight:400;line-height:1.3;text-align:center}
+.ppv{display:inline-block;font-size:10px;font-weight:700;padding:3px 10px;border-radius:12px;margin-top:10px}
+
+.mg{display:grid;grid-template-columns:70px repeat(5,1fr);gap:5px}
+.mxh{text-align:center;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:6px 4px}
+.myl{display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:9px;font-weight:700;color:var(--muted);text-align:right;line-height:1.3}
+.mc{border-radius:6px;min-height:85px;padding:7px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;border:1px solid transparent}
+.mcc{background:rgba(139,58,58,0.10);border-color:rgba(139,58,58,0.22)}
+.mch{background:rgba(139,94,53,0.10);border-color:rgba(139,94,53,0.2)}
+.mcm{background:rgba(160,120,64,0.08);border-color:rgba(160,120,64,0.16)}
+.mcl{background:rgba(91,117,83,0.07);border-color:rgba(91,117,83,0.15)}
+.rcm{display:inline-flex;align-items:center;font-size:9px;font-weight:600;padding:3px 7px;border-radius:4px;border:1px solid rgba(58,53,48,0.15);line-height:1.3;text-align:center;cursor:default;transition:transform .15s}
+.rcm:hover{transform:scale(1.05)}
+.rcc{background:rgba(139,58,58,0.12);color:#6B2A2A;border-color:rgba(139,58,58,0.28)}
+.rch{background:rgba(139,94,53,0.12);color:#6B4020;border-color:rgba(139,94,53,0.28)}
+.rcmod{background:rgba(160,120,64,0.12);color:#7A5820;border-color:rgba(160,120,64,0.28)}
+.rcl{background:rgba(91,117,83,0.10);color:#3D6B48;border-color:rgba(91,117,83,0.25)}
+
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-md);margin-top:var(--sp-lg)}
+.sc2{background:#FFFFFF;border:1px solid var(--border);border-radius:var(--r-md);padding:var(--sp-lg);transition:border-color .2s,box-shadow .2s;box-shadow:0 2px 8px rgba(58,53,48,0.06)}
+.sc2:hover{border-color:rgba(91,117,83,0.4);box-shadow:0 6px 20px rgba(58,53,48,0.10)}
+.si{font-size:22px;margin-bottom:8px}
+.sn{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;color:#1C1814;margin-bottom:6px}
+.sd{font-size:11px;color:var(--muted);font-weight:400;line-height:1.6;margin-bottom:8px}
+.sim{font-size:10px;font-weight:600;color:var(--red)}
+
+.vc2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-md);margin-bottom:var(--sp-lg)}
+.vcc{background:#FFFFFF;border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-lg);box-shadow:0 2px 8px rgba(58,53,48,0.06)}
+.vcc--in{border-color:rgba(91,117,83,0.35);background:rgba(91,117,83,0.04)}
+.vcc--ca{border-color:rgba(139,58,58,0.25);background:rgba(139,58,58,0.04)}
+.vcct{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;margin-bottom:var(--sp-md);letter-spacing:.5px;text-transform:uppercase}
+.vcci{display:flex;gap:9px;margin-bottom:11px;font-size:12.5px;color:var(--text);align-items:flex-start}
+.vccd{width:6px;height:6px;border-radius:50%;margin-top:7px;flex-shrink:0}
+.fc2{background:linear-gradient(150deg,#2A2520 0%,#3D3530 100%);border:1px solid rgba(160,120,64,0.3);border-radius:var(--r-xl);padding:var(--sp-2xl) var(--sp-xl);text-align:center}
+.fcs{font-family:'Montserrat',sans-serif;font-size:5rem;font-weight:900;color:#D15353;line-height:1;margin-bottom:4px}
+.fcl{font-size:10px;color:rgba(200,212,216,0.7);letter-spacing:2px;text-transform:uppercase;margin-bottom:var(--sp-lg)}
+.fcv{font-family:'Montserrat',sans-serif;font-size:clamp(1.1rem,2vw,1.5rem);font-style:italic;color:#F0EAD8;margin-bottom:var(--sp-md)}
+.fct{font-size:13px;color:#C8BEA8;max-width:700px;margin:0 auto;line-height:1.8}
+.inds{display:flex;justify-content:center;gap:var(--sp-xl);margin-top:var(--sp-xl);flex-wrap:wrap}
+.indv{font-family:'Montserrat',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:2px;color:#D15353}
+.indl{font-size:9px;color:#A89878;font-weight:400;letter-spacing:1px;text-transform:uppercase}
+
+/* FOCUS BOX — étude de cas / acteur stratégique mis en avant */
+.focus-box{background:#FFFFFF;border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-lg);margin-top:var(--sp-lg);border-left:3px solid #D15353}
+.focus-box__title{font-family:'Montserrat',sans-serif;font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);margin-bottom:var(--sp-md)}
+
+footer{background:#253439;border-top:1px solid rgba(255,255,255,0.08);padding:var(--sp-xl) var(--sp-lg);text-align:center}
+footer p{font-size:11px;color:rgba(200,212,216,0.6);line-height:1.9}
+footer strong{color:rgba(200,212,216,0.9)}
+
+@media(max-width:900px){
+  .nav__links,.nav__badge{display:none}
+  .nav__hamburger{display:flex}
+  .hero__kpis{grid-template-columns:repeat(2,1fr)}
+  .pg,.porterg{grid-template-columns:repeat(2,1fr)}
+  .ppg,.vc2{grid-template-columns:1fr}
+  .sg{grid-template-columns:repeat(2,1fr)}
+  .psr{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:600px){
+  :root{--sp-xl:28px;--sp-2xl:44px}
+  .hero{padding:var(--sp-xl) var(--sp-md)}
+  .hero__verdict{flex-direction:column;text-align:center}
+  .section{padding:var(--sp-xl) var(--sp-md)}
+  .panel__body{padding:var(--sp-lg)}
+  .pg,.porterg{grid-template-columns:1fr}
+  .sg{grid-template-columns:1fr}
+  .fl.sam{width:88%}.fl.som{width:68%}
+  .fc2{padding:var(--sp-xl) var(--sp-md)}
+  .fcs{font-size:3.5rem}
+  .mg{grid-template-columns:50px repeat(5,1fr);gap:3px}
+  .mc{min-height:65px;padding:4px}
+  .rcm{font-size:8px;padding:2px 5px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav__brand" style="font-family:Montserrat,sans-serif"><em style="color:#D15353;font-style:normal;font-weight:800">[MARQUE]</em> · Marché de [Catégorie de produit] [Zone] [Année]</div>
+  <div class="nav__links">
+    <a href="#hero" class="nav__link is-active">🏠 Accueil</a>
+    <a href="#s-contexte" class="nav__link">📍 Contexte</a>
+    <a href="#s-tam" class="nav__link">📊 TAM/SAM/SOM</a>
+    <a href="#s-pestel" class="nav__link">🌐 PESTEL</a>
+    <a href="#s-grille" class="nav__link">⭐ Attractivité</a>
+    <a href="#s-porter" class="nav__link">🔱 Porter 5+1</a>
+    <a href="#s-pricing" class="nav__link">💰 Pricing</a>
+    <a href="#s-risques" class="nav__link">⚠️ Risques</a>
+    <a href="#s-verdict" class="nav__link">🏁 Verdict</a>
+  </div>
+  <div class="nav__badge">Score attractivité · [X,X] / 5</div>
+  <button class="nav__hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+<nav class="nav__mobile" id="mobileNav">
+  <a href="#hero" class="nav__link" onclick="closeMenu()">🏠 Accueil</a>
+  <a href="#s-contexte" class="nav__link" onclick="closeMenu()">📍 Contexte</a>
+  <a href="#s-tam" class="nav__link" onclick="closeMenu()">📊 TAM/SAM/SOM</a>
+  <a href="#s-pestel" class="nav__link" onclick="closeMenu()">🌐 PESTEL</a>
+  <a href="#s-grille" class="nav__link" onclick="closeMenu()">⭐ Attractivité</a>
+  <a href="#s-porter" class="nav__link" onclick="closeMenu()">🔱 Porter 5+1</a>
+  <a href="#s-pricing" class="nav__link" onclick="closeMenu()">💰 Pricing Power</a>
+  <a href="#s-risques" class="nav__link" onclick="closeMenu()">⚠️ Risques</a>
+  <a href="#s-verdict" class="nav__link" onclick="closeMenu()">🏁 Verdict Final</a>
+</nav>
+
+<main style="padding-top:var(--nav-h)">
+
+<!-- HERO -->
+<section id="hero" class="hero">
+  <div class="hero__bg"></div>
+  <div class="hero__grid"></div>
+  <div class="hero__content">
+    <div class="hero__eyebrow">📋 Étude de marché · [Contexte de l'étude] · [Secteur d'activité]</div>
+    <h1 class="hero__title">Le marché de<br><span>[Nom du produit / de la catégorie]</span><br>[Zone géographique] [Année]</h1>
+    <p class="hero__sub">Analyse complète [B2B / B2C] — [décrivez en une phrase le périmètre étudié : segments produits, usages, canaux] · TAM/SAM/SOM · PESTEL · Porter 5+1 · Pricing Power · Matrice des Risques · Verdict</p>
+    <div class="hero__kpis">
+      <div class="kpi"><div class="kpi__val" style="color:var(--accent)">[Valeur 1]</div><div class="kpi__label">[Taille de marché, zone, année] (source)</div></div>
+      <div class="kpi"><div class="kpi__val" style="color:var(--gold)">[X %]</div><div class="kpi__label">CAGR [période] — [commentaire sur le rythme de croissance vs le secteur]</div></div>
+      <div class="kpi"><div class="kpi__val" style="color:var(--sky)">[Valeur 2]</div><div class="kpi__label">[Marché élargi/mondial, année] → [projection] en [année future]</div></div>
+      <div class="kpi"><div class="kpi__val" style="color:var(--green)">[+/-X %]</div><div class="kpi__label">[Indicateur comportemental ou complémentaire] (source, année)</div></div>
+    </div>
+    <div class="hero__verdict">
+      <div class="verdict__score">[X,X]</div>
+      <div style="text-align:left">
+        <div class="verdict__title">Score d'attractivité global · / 5</div>
+        <div class="verdict__desc">[Synthèse en une phrase du niveau d'attractivité]<br>[Principaux moteurs / freins structurels]</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero__scroll"><span>Explorer</span><div class="hero__scroll-arrow"></div></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 00 CONTEXTE -->
+<section id="s-contexte" class="section">
+  <div class="section__inner">
+    <p class="section__eyebrow">00 · Cadrage du marché</p>
+    <h2 class="section__title">Définition & Périmètre</h2>
+    <p class="section__desc">[Définissez ici précisément le produit/marché étudié : ce qu'il inclut, ce qu'il exclut, en quoi il se distingue des marchés adjacents.]</p>
+
+    <div class="panel panel--dark">
+      <div class="panel__body">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px">
+          <div style="background:rgba(112,184,64,0.08);border:1px solid rgba(112,184,64,0.2);border-radius:12px;padding:18px">
+            <div style="font-size:22px;margin-bottom:8px">🧩</div>
+            <div style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:var(--white);margin-bottom:6px">[Segment 1]</div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.6">[Description du segment — produits concernés, structure type, place dans le marché global]</div>
+          </div>
+          <div style="background:rgba(212,168,48,0.08);border:1px solid rgba(212,168,48,0.2);border-radius:12px;padding:18px">
+            <div style="font-size:22px;margin-bottom:8px">🛠️</div>
+            <div style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:var(--white);margin-bottom:6px">[Segment 2]</div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.6">[Description du segment]</div>
+          </div>
+          <div style="background:rgba(80,168,200,0.08);border:1px solid rgba(80,168,200,0.2);border-radius:12px;padding:18px">
+            <div style="font-size:22px;margin-bottom:8px">🏢</div>
+            <div style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:var(--white);margin-bottom:6px">[Segment 3 — ex. B2B / contract]</div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.6">[Description du segment]</div>
+          </div>
+          <div style="background:rgba(144,96,192,0.08);border:1px solid rgba(144,96,192,0.2);border-radius:12px;padding:18px">
+            <div style="font-size:22px;margin-bottom:8px">🌍</div>
+            <div style="font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:var(--white);margin-bottom:6px">[Segment 4 — ex. niche / export]</div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.6">[Description du segment]</div>
+          </div>
+        </div>
+
+        <!-- Spécificité différenciante -->
+        <div style="background:rgba(112,184,64,0.05);border:1px solid rgba(112,184,64,0.15);border-radius:12px;padding:18px;margin-bottom:16px">
+          <div style="font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px">🔧 Ce qui distingue ce marché — La dimension technique / différenciante</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:7px;flex-shrink:0"></div><div style="font-size:12px;color:var(--muted);line-height:1.55"><strong>[Critère 1]</strong> — [Expliquez en quoi ce critère est essentiel pour les acheteurs et comment les leaders s'y distinguent]</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:7px;flex-shrink:0"></div><div style="font-size:12px;color:var(--muted);line-height:1.55"><strong>[Critère 2]</strong> — [Description]</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:7px;flex-shrink:0"></div><div style="font-size:12px;color:var(--muted);line-height:1.55"><strong>[Critère 3]</strong> — [Description]</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:7px;flex-shrink:0"></div><div style="font-size:12px;color:var(--muted);line-height:1.55"><strong>[Critère 4]</strong> — [Description]</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:6px;height:6px;border-radius:50%;background:var(--sky);margin-top:7px;flex-shrink:0"></div><div style="font-size:12px;color:var(--muted);line-height:1.55"><strong>[Critère 5 — normes/certifications]</strong> — [Description]</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:6px;height:6px;border-radius:50%;background:var(--sky);margin-top:7px;flex-shrink:0"></div><div style="font-size:12px;color:var(--muted);line-height:1.55"><strong>[Critère 6 — design/tendances]</strong> — [Description]</div></div>
+          </div>
+        </div>
+
+        <div style="background:rgba(112,184,64,0.05);border:1px solid rgba(112,184,64,0.15);border-radius:12px;padding:18px">
+          <div style="font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px">🚀 Moteurs structurels du marché</div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:7px;flex-shrink:0"></div><div style="font-size:12px;color:var(--muted);line-height:1.55"><strong>[Moteur 1]</strong> — [Description du moteur de croissance, chiffre si disponible]</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:7px;flex-shrink:0"></div><div style="font-size:12px;color:var(--muted);line-height:1.55"><strong>[Moteur 2]</strong> — [Description]</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:7px;flex-shrink:0"></div><div style="font-size:12px;color:var(--muted);line-height:1.55"><strong>[Moteur 3]</strong> — [Description]</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:7px;flex-shrink:0"></div><div style="font-size:12px;color:var(--muted);line-height:1.55"><strong>[Moteur 4]</strong> — [Description]</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:6px;height:6px;border-radius:50%;background:var(--sky);margin-top:7px;flex-shrink:0"></div><div style="font-size:12px;color:var(--muted);line-height:1.55"><strong>[Moteur 5]</strong> — [Description]</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:6px;height:6px;border-radius:50%;background:var(--sky);margin-top:7px;flex-shrink:0"></div><div style="font-size:12px;color:var(--muted);line-height:1.55"><strong>[Moteur 6]</strong> — [Description]</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTEURS CLÉS -->
+    <div class="panel panel--light">
+      <div class="panel__body--sm">
+        <div style="font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--cl-muted);margin-bottom:16px">Acteurs clés de la chaîne de valeur — [Marché] [Zone] [Année]</div>
+        <table class="dtl">
+          <thead><tr><th>Acteur</th><th>Rôle</th><th>Positionnement</th><th>Signal</th></tr></thead>
+          <tbody>
+            <tr><td><div style="font-weight:600">🟡 [Acteur 1]</div><div style="font-size:11px;color:var(--cl-muted)">[Pays/ville, particularité]</div></td><td>[Rôle dans la chaîne de valeur]</td><td><strong>[Positionnement clé]</strong></td><td style="color:#1A7030;font-weight:600">✅ [Signal]</td></tr>
+            <tr><td><div style="font-weight:600">🔴 [Acteur 2]</div><div style="font-size:11px;color:var(--cl-muted)">[Pays/ville, particularité]</div></td><td>[Rôle]</td><td><strong>[Positionnement clé]</strong></td><td style="color:#1A7030;font-weight:600">✅ [Signal]</td></tr>
+            <tr><td><div style="font-weight:600">🔵 [Acteur 3]</div><div style="font-size:11px;color:var(--cl-muted)">[Pays/ville, particularité]</div></td><td>[Rôle]</td><td><strong>[Positionnement clé]</strong></td><td style="color:#1A5070;font-weight:600">↑ [Signal]</td></tr>
+            <tr><td><div style="font-weight:600">🟢 [Acteur 4]</div><div style="font-size:11px;color:var(--cl-muted)">[Pays/ville, particularité]</div></td><td>[Rôle]</td><td><strong>[Positionnement clé]</strong></td><td style="color:#1A7030;font-weight:600">↑↑ [Signal]</td></tr>
+            <tr><td><div style="font-weight:600">🔵 [Acteur 5]</div><div style="font-size:11px;color:var(--cl-muted)">[Pays/ville, particularité]</div></td><td>[Rôle]</td><td><strong>[Positionnement clé]</strong></td><td style="color:#705010;font-weight:600">⚠️ [Signal]</td></tr>
+            <tr><td><div style="font-weight:600">🌐 [Acteur 6]</div><div style="font-size:11px;color:var(--cl-muted)">[Pays/ville, particularité]</div></td><td>[Rôle]</td><td><strong>[Positionnement clé]</strong></td><td style="color:#1A5070;font-weight:600">↑ [Signal]</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 01 TAM SAM SOM -->
+<section id="s-tam" class="section">
+  <div class="section__inner">
+    <p class="section__eyebrow">01 · Taille de marché</p>
+    <h2 class="section__title">TAM · SAM · SOM</h2>
+    <p class="section__desc">[Présentez la logique de dimensionnement : du marché total adressable à l'opportunité réellement capturable par l'acteur étudié.]</p>
+
+    <div class="funnel">
+      <div class="fl tam"><div class="fb">TAM</div><div class="fi"><div class="fn">Total Addressable Market</div><div class="fd">[Périmètre TAM — ex. marché mondial du produit + segments adjacents]</div></div><div class="fv"><div class="fa">[Valeur TAM]</div><div class="fs">[Source, année]</div></div></div>
+      <div class="fl sam"><div class="fb">SAM</div><div class="fi"><div class="fn">Serviceable Addressable Market</div><div class="fd">[Périmètre SAM — ex. zone géographique + canaux ciblés]</div></div><div class="fv"><div class="fa">[Valeur SAM]</div><div class="fs">[Source, CAGR, période]</div></div></div>
+      <div class="fl som"><div class="fb">SOM</div><div class="fi"><div class="fn">Serviceable Obtainable Market</div><div class="fd">[Périmètre SOM — ex. niches premium réellement accessibles]</div></div><div class="fv"><div class="fa">[Valeur SOM]</div><div class="fs">[~X % du SAM · justification]</div></div></div>
+    </div>
+
+    <div class="panel panel--dark">
+      <div class="panel__body--sm">
+        <table class="dt">
+          <thead><tr><th>Niveau</th><th>Segment</th><th>Périmètre</th><th>CAGR</th><th>Valeur</th></tr></thead>
+          <tbody>
+            <tr><td><span style="font-family:'Montserrat',sans-serif;font-weight:700;color:var(--accent)">TAM</span></td><td><div style="font-weight:600;color:var(--white)">[Marché mondial / élargi]</div><div style="font-size:11px;color:var(--muted)">[Composition du périmètre]</div></td><td><div style="font-size:11px;color:var(--muted)">[Étendue géographique/canaux]</div></td><td style="color:var(--green)">[X–X %/an]</td><td><span style="font-family:'Montserrat',sans-serif;font-size:16px;font-weight:700;color:var(--accent)">[Valeur TAM]</span></td></tr>
+            <tr><td><span style="font-family:'Montserrat',sans-serif;font-weight:700;color:var(--gold)">SAM</span></td><td><div style="font-weight:600;color:var(--white)">[Marché ciblé zone/canaux]</div><div style="font-size:11px;color:var(--muted)">[Composition du périmètre]</div></td><td><div style="font-size:11px;color:var(--muted)">[~X % du TAM]</div></td><td style="color:var(--green)">[X %/an (période)]</td><td><span style="font-family:'Montserrat',sans-serif;font-size:16px;font-weight:700;color:var(--gold)">[Valeur SAM]</span></td></tr>
+            <tr><td><span style="font-family:'Montserrat',sans-serif;font-weight:700;color:var(--sky)">SOM</span></td><td><div style="font-weight:600;color:var(--white)">[Niches/segments accessibles]</div><div style="font-size:11px;color:var(--muted)">[Composition du périmètre]</div></td><td><div style="font-size:11px;color:var(--muted)">[Acteurs spécialisés ciblés]</div></td><td style="color:var(--green)">[X–X %/an]</td><td><span style="font-family:'Montserrat',sans-serif;font-size:16px;font-weight:700;color:var(--sky)">[Valeur SOM]</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel panel--light">
+      <div class="panel__body--sm">
+        <div style="font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--cl-muted);margin-bottom:16px">Décomposition du SAM par segment — [Zone] [Année]</div>
+        <table class="dtl">
+          <thead><tr><th>Segment</th><th>CA estimé</th><th>% SAM</th><th>CAGR</th><th>Profil</th></tr></thead>
+          <tbody>
+            <tr><td><div style="font-weight:600">[Segment 1]</div><div style="font-size:11px;color:var(--cl-muted)">[Description courte]</div></td><td><strong>[Valeur]</strong></td><td><div style="height:5px;background:linear-gradient(90deg,#1A4008 35%,#C8E0B8 35%);border-radius:3px;margin-bottom:3px"></div>[X %]</td><td>[X–X %/an]</td><td style="color:#1A7030;font-weight:600">↑ [Profil]</td></tr>
+            <tr><td><div style="font-weight:600">[Segment 2]</div><div style="font-size:11px;color:var(--cl-muted)">[Description courte]</div></td><td><strong>[Valeur]</strong></td><td><div style="height:5px;background:linear-gradient(90deg,#1A3818 25%,#C8E0B8 25%);border-radius:3px;margin-bottom:3px"></div>[X %]</td><td>[X–X %/an]</td><td style="color:#1A7030;font-weight:600">↑ [Profil]</td></tr>
+            <tr><td><div style="font-weight:600">[Segment 3]</div><div style="font-size:11px;color:var(--cl-muted)">[Description courte]</div></td><td><strong>[Valeur]</strong></td><td><div style="height:5px;background:linear-gradient(90deg,#182810 20%,#C8E0B8 20%);border-radius:3px;margin-bottom:3px"></div>[X %]</td><td>[X–X %/an]</td><td style="color:#1A7030;font-weight:600">↑ [Profil]</td></tr>
+            <tr><td><div style="font-weight:600">[Segment 4]</div><div style="font-size:11px;color:var(--cl-muted)">[Description courte]</div></td><td><strong>[Valeur]</strong></td><td><div style="height:5px;background:linear-gradient(90deg,#102010 12%,#C8E0B8 12%);border-radius:3px;margin-bottom:3px"></div>[X %]</td><td>[X–X %/an]</td><td style="color:#D07020;font-weight:600">↑ [Profil]</td></tr>
+            <tr><td><div style="font-weight:600">[Segment 5]</div><div style="font-size:11px;color:var(--cl-muted)">[Description courte]</div></td><td><strong>[Valeur]</strong></td><td><div style="height:5px;background:linear-gradient(90deg,#081808 8%,#C8E0B8 8%);border-radius:3px;margin-bottom:3px"></div>[X %]</td><td>[X–X %/an]</td><td style="color:#1A7030;font-weight:600">↑↑ [Profil]</td></tr>
+            <tr style="background:#D8EEC8;font-weight:600"><td><strong>TOTAL SAM</strong></td><td><strong>[Valeur SAM]</strong></td><td>100 %</td><td>[X % (période)]</td><td style="color:#1A5010">[Commentaire]</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FOCUS ACTEUR STRATÉGIQUE -->
+    <div class="focus-box">
+      <div class="focus-box__title">📐 Focus [Acteur stratégique / Donneur d'ordre] — Positionnement sur le marché</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+        <div><div style="font-size:11px;font-weight:700;color:var(--white);margin-bottom:6px">[Activité / BU 1]</div><div style="font-size:11px;color:var(--muted);line-height:1.6">[Décrivez le positionnement de l'acteur sur cette activité et son lien avec la croissance du marché.]</div></div>
+        <div><div style="font-size:11px;font-weight:700;color:var(--white);margin-bottom:6px">[Activité / BU 2]</div><div style="font-size:11px;color:var(--muted);line-height:1.6">[Description]</div></div>
+        <div><div style="font-size:11px;font-weight:700;color:var(--white);margin-bottom:6px">[Initiative / Programme 3]</div><div style="font-size:11px;color:var(--muted);line-height:1.6">[Description]</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 02 PESTEL -->
+<section id="s-pestel" class="section">
+  <div class="section__inner">
+    <p class="section__eyebrow">02 · Environnement macro</p>
+    <h2 class="section__title">Analyse PESTEL</h2>
+    <p class="section__desc">[Présentez les 6 dimensions de l'environnement externe et leur impact relatif — favorable, défavorable ou neutre — sur le marché étudié.]</p>
+    <div class="pg">
+
+      <div class="pc"><div class="pc__head"><div class="pb" style="background:#1A3A6A">P</div><div><div class="pc__label" style="color:#6A9ADA">Politique</div><div class="pc__title">Facteurs Politiques</div></div></div>
+      <div class="pc__body">
+        <div class="pf"><div class="pd" style="background:#5A8ACA"></div><div><div class="pt">[Facteur politique 1]</div><div class="ps">[Description de l'impact réglementaire ou institutionnel sur le marché]</div></div></div>
+        <div class="pf"><div class="pd" style="background:#5A8ACA"></div><div><div class="pt">[Facteur politique 2]</div><div class="ps">[Description]</div></div></div>
+        <div class="pf"><div class="pd" style="background:#CA5A5A"></div><div><div class="pt">[Facteur politique 3 — risque]</div><div class="ps">[Description]</div></div></div>
+        <div class="ptr"><span class="tag to">[Opportunité]</span><span class="tag to">[Opportunité]</span><span class="tag tr">[Risque]</span></div>
+      </div></div>
+
+      <div class="pc"><div class="pc__head"><div class="pb" style="background:#6A1A1A">E</div><div><div class="pc__label" style="color:#DA6A6A">Économique</div><div class="pc__title">Facteurs Économiques</div></div></div>
+      <div class="pc__body">
+        <div class="pf"><div class="pd" style="background:#4ABA7A"></div><div><div class="pt">[Facteur économique 1]</div><div class="ps">[Description — croissance, conjoncture, pouvoir d'achat...]</div></div></div>
+        <div class="pf"><div class="pd" style="background:#4ABA7A"></div><div><div class="pt">[Facteur économique 2]</div><div class="ps">[Description]</div></div></div>
+        <div class="pf"><div class="pd" style="background:#CA5A5A"></div><div><div class="pt">[Facteur économique 3 — risque]</div><div class="ps">[Description]</div></div></div>
+        <div class="ptr"><span class="tag to">[Opportunité]</span><span class="tag to">[Opportunité]</span><span class="tag tr">[Risque]</span></div>
+      </div></div>
+
+      <div class="pc"><div class="pc__head"><div class="pb" style="background:#1A5A3A">S</div><div><div class="pc__label" style="color:#5ACA8A">Sociologique</div><div class="pc__title">Facteurs Sociaux</div></div></div>
+      <div class="pc__body">
+        <div class="pf"><div class="pd" style="background:#4ABA7A"></div><div><div class="pt">[Facteur social 1]</div><div class="ps">[Description — usages, démographie, tendances de consommation...]</div></div></div>
+        <div class="pf"><div class="pd" style="background:#4ABA7A"></div><div><div class="pt">[Facteur social 2]</div><div class="ps">[Description]</div></div></div>
+        <div class="pf"><div class="pd" style="background:#4ABA7A"></div><div><div class="pt">[Facteur social 3]</div><div class="ps">[Description]</div></div></div>
+        <div class="ptr"><span class="tag to">[Opportunité]</span><span class="tag to">[Opportunité]</span><span class="tag to">[Opportunité]</span></div>
+      </div></div>
+
+      <div class="pc"><div class="pc__head"><div class="pb" style="background:#5A2A8A">T</div><div><div class="pc__label" style="color:#9A6ACA">Technologique</div><div class="pc__title">Facteurs Technologiques</div></div></div>
+      <div class="pc__body">
+        <div class="pf"><div class="pd" style="background:#8A5ABA"></div><div><div class="pt">[Facteur technologique 1]</div><div class="ps">[Description — innovation produit, process, distribution...]</div></div></div>
+        <div class="pf"><div class="pd" style="background:#8A5ABA"></div><div><div class="pt">[Facteur technologique 2]</div><div class="ps">[Description]</div></div></div>
+        <div class="pf"><div class="pd" style="background:#8A5ABA"></div><div><div class="pt">[Facteur technologique 3]</div><div class="ps">[Description]</div></div></div>
+        <div class="ptr"><span class="tag to">[Opportunité]</span><span class="tag to">[Opportunité]</span><span class="tag to">[Opportunité]</span></div>
+      </div></div>
+
+      <div class="pc"><div class="pc__head"><div class="pb" style="background:#1A5A1A">E</div><div><div class="pc__label" style="color:#5ACA5A">Environnemental</div><div class="pc__title">Facteurs Environnementaux</div></div></div>
+      <div class="pc__body">
+        <div class="pf"><div class="pd" style="background:#4ABA4A"></div><div><div class="pt">[Facteur environnemental 1]</div><div class="ps">[Description — climat, ressources, économie circulaire...]</div></div></div>
+        <div class="pf"><div class="pd" style="background:#4ABA4A"></div><div><div class="pt">[Facteur environnemental 2]</div><div class="ps">[Description]</div></div></div>
+        <div class="pf"><div class="pd" style="background:#CA5A5A"></div><div><div class="pt">[Facteur environnemental 3 — risque]</div><div class="ps">[Description]</div></div></div>
+        <div class="ptr"><span class="tag to">[Opportunité]</span><span class="tag to">[Opportunité]</span><span class="tag tn">[Neutre]</span></div>
+      </div></div>
+
+      <div class="pc"><div class="pc__head"><div class="pb" style="background:#7A4A1A">L</div><div><div class="pc__label" style="color:#CA8A5A">Légal</div><div class="pc__title">Facteurs Légaux</div></div></div>
+      <div class="pc__body">
+        <div class="pf"><div class="pd" style="background:#4ABA7A"></div><div><div class="pt">[Facteur légal 1]</div><div class="ps">[Description — normes, certifications, propriété intellectuelle...]</div></div></div>
+        <div class="pf"><div class="pd" style="background:#4ABA7A"></div><div><div class="pt">[Facteur légal 2]</div><div class="ps">[Description]</div></div></div>
+        <div class="pf"><div class="pd" style="background:#5A8ACA"></div><div><div class="pt">[Facteur légal 3]</div><div class="ps">[Description]</div></div></div>
+        <div class="ptr"><span class="tag to">[Opportunité]</span><span class="tag to">[Opportunité]</span><span class="tag to">[Opportunité]</span></div>
+      </div></div>
+    </div>
+
+    <div class="panel panel--dark" style="margin-top:20px">
+      <div class="panel__body--sm">
+        <div style="font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px">Score PESTEL — Bilan opportunités / menaces</div>
+        <div class="psr">
+          <div class="psi" style="background:rgba(26,58,106,0.2);border:1px solid rgba(26,58,106,0.3)"><div class="psl" style="color:#5A8ADA">P</div><div class="psc" style="color:var(--gold)">[+/-X]</div><div class="psn">Politique</div></div>
+          <div class="psi" style="background:rgba(106,26,26,0.12);border:1px solid rgba(106,26,26,0.2)"><div class="psl" style="color:#DA6A6A">E</div><div class="psc" style="color:var(--green)">[+/-X]</div><div class="psn">Économique</div></div>
+          <div class="psi" style="background:rgba(26,90,58,0.15);border:1px solid rgba(26,90,58,0.25)"><div class="psl" style="color:var(--green)">S</div><div class="psc" style="color:var(--green)">[+/-X]</div><div class="psn">Social</div></div>
+          <div class="psi" style="background:rgba(90,42,138,0.12);border:1px solid rgba(90,42,138,0.2)"><div class="psl" style="color:#9A6ACA">T</div><div class="psc" style="color:var(--green)">[+/-X]</div><div class="psn">Techno.</div></div>
+          <div class="psi" style="background:rgba(26,90,26,0.12);border:1px solid rgba(26,90,26,0.2)"><div class="psl" style="color:#5ACA5A">E</div><div class="psc" style="color:var(--green)">[+/-X]</div><div class="psn">Environnement</div></div>
+          <div class="psi" style="background:rgba(122,74,26,0.12);border:1px solid rgba(122,74,26,0.2)"><div class="psl" style="color:#CA8A5A">L</div><div class="psc" style="color:var(--green)">[+/-X]</div><div class="psn">Légal</div></div>
+        </div>
+        <div style="margin-top:14px;padding:12px 16px;background:rgba(112,184,64,0.08);border-radius:8px;border-left:3px solid var(--accent);font-size:12px;color:#809870">
+          <strong>Score PESTEL global : [+/-X] ([qualificatif])</strong> — [Synthèse : comparez ce score à d'autres marchés de référence si pertinent, identifiez les dimensions les plus déterminantes pour l'attractivité globale.]
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 03 GRILLE -->
+<section id="s-grille" class="section">
+  <div class="section__inner">
+    <p class="section__eyebrow">03 · Attractivité sectorielle</p>
+    <h2 class="section__title">Grille d'Attractivité</h2>
+    <p class="section__desc">[Évaluation multicritères pondérée — adaptez les critères et leurs poids à votre marché.]</p>
+    <div class="panel panel--dark">
+      <div class="panel__body--sm">
+        <div style="font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);text-align:center;margin-bottom:24px">Grille d'attractivité — [Marché] [Zone] [Année]</div>
+        <table class="at">
+          <thead><tr><th>Critères d'évaluation</th><th>Poids</th><th>Indice (1–5)</th><th>Indice pondéré</th></tr></thead>
+          <tbody>
+            <tr class="cr"><td colspan="4">A · Attractivité du marché</td></tr>
+            <tr>
+              <td><div style="font-weight:600;color:var(--white)">Taille potentielle du marché</div><div style="font-size:11px;color:var(--muted)">[Justification du score — taille SAM/TAM, marge de structuration du marché]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px">[X %]</td>
+              <td style="text-align:center"><div class="sc s3">[X]</div><div class="str">[★★★☆☆]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#C08010">[X,XX]</td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:600;color:var(--white)">Taux annuel de croissance — CAGR</div><div style="font-size:11px;color:var(--muted)">[Justification — CAGR global et par sous-segment]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px">[X %]</td>
+              <td style="text-align:center"><div class="sc s4">[X]</div><div class="str">[★★★★☆]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#27A050">[X,XX]</td>
+            </tr>
+            <tr class="cr"><td colspan="4">B · Performance financière</td></tr>
+            <tr>
+              <td><div style="font-weight:600;color:var(--white)">Performance financière des entreprises</div><div style="font-size:11px;color:var(--muted)">[Justification — niveaux de marge observés par segment]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px">[X %]</td>
+              <td style="text-align:center"><div class="sc s4">[X]</div><div class="str">[★★★★☆]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#27A050">[X,XX]</td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:600;color:var(--white)">Pricing power</div><div style="font-size:11px;color:var(--muted)">[Justification — voir section 05 Pricing Power]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px">[X %]</td>
+              <td style="text-align:center"><div class="sc s4">[X]</div><div class="str">[★★★★☆]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#27A050">[X,XX]</td>
+            </tr>
+            <tr class="cr"><td colspan="4">C · Risques & environnement</td></tr>
+            <tr>
+              <td><div style="font-weight:600;color:var(--white)">Niveau de risque</div><div style="font-size:11px;color:var(--muted)">[Justification — voir section 06 Matrice des Risques]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px">[X %]</td>
+              <td style="text-align:center"><div class="sc s4">[X]</div><div class="str">[★★★★☆]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#27A050">[X,XX]</td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:600;color:var(--white)">PESTEL positif</div><div style="font-size:11px;color:var(--muted)">[Justification — score PESTEL global, voir section 02]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px">[X %]</td>
+              <td style="text-align:center"><div class="sc s5">[X]</div><div class="str">[★★★★★]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#1A7A3A">[X,XX]</td>
+            </tr>
+            <tr class="cr"><td colspan="4">D · Structure concurrentielle</td></tr>
+            <tr>
+              <td><div style="font-weight:600;color:var(--white)">Adéquation avec la capacité d'offre</div><div style="font-size:11px;color:var(--muted)">[Justification — équilibre offre/demande, niches sous-servies]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px">[X %]</td>
+              <td style="text-align:center"><div class="sc s4">[X]</div><div class="str">[★★★★☆]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#27A050">[X,XX]</td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:600;color:var(--white)">Accès aux facteurs clés de succès</div><div style="font-size:11px;color:var(--muted)">[Justification — accessibilité des ressources/savoir-faire critiques]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px">[X %]</td>
+              <td style="text-align:center"><div class="sc s4">[X]</div><div class="str">[★★★★☆]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#27A050">[X,XX]</td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:600;color:var(--white)">Barrières à l'entrée</div><div style="font-size:11px;color:var(--muted)">[Justification — normes, certifications, expertise différenciante]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px">[X %]</td>
+              <td style="text-align:center"><div class="sc s3">[X]</div><div class="str">[★★★☆☆]</div></td>
+              <td style="text-align:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;color:#C08010">[X,XX]</td>
+            </tr>
+            <tr class="tr-total">
+              <td>TOTAL</td>
+              <td style="text-align:center">100 %</td>
+              <td style="text-align:center">—</td>
+              <td style="text-align:center"><div style="font-family:'Montserrat',sans-serif;font-size:24px;font-weight:800;color:var(--gold)">[X,XX]</div><div style="font-size:10px;color:rgba(255,255,255,0.4)">/5,00</div></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:16px;padding:14px 18px;background:rgba(112,184,64,0.08);border-radius:10px;border-left:3px solid var(--accent);font-size:12.5px;color:#80986A;line-height:1.65">
+          <strong>Verdict : [qualificatif] ([X,XX]/5)</strong> — [Synthèse de l'attractivité globale, comparaison avec d'autres marchés analysés si pertinent, identification des leviers et freins majeurs.]
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 04 PORTER -->
+<section id="s-porter" class="section">
+  <div class="section__inner">
+    <p class="section__eyebrow">04 · Structure concurrentielle</p>
+    <h2 class="section__title">5+1 Forces de Porter</h2>
+    <p class="section__desc">[Analysez les forces concurrentielles du marché — 5 forces de Porter + la 6e force (État & complémenteurs, modèle de Grove).]</p>
+
+    <div class="tabs">
+      <button class="tab-btn is-active" onclick="switchTab('po-detail','po-spider',this)">📋 Analyse détaillée</button>
+      <button class="tab-btn" onclick="switchTab('po-spider','po-detail',this)">🕸️ Graphe araignée</button>
+    </div>
+
+    <div id="po-detail" class="tab-panel is-active">
+      <div class="porterg">
+        <div class="pcard"><div class="pband" style="background:#D05050"></div><div class="pinner">
+          <div class="phead"><div><div class="psub" style="color:#D05050">F1 · Rivalité</div><div class="ptitle">Rivalité entre concurrents</div></div><span class="pnum">[X]/5</span></div>
+          <div class="pint"><span class="pilabel">Intensité</span><div class="pip on" style="background:#D05050"></div><div class="pip on" style="background:#D05050"></div><div class="pip on" style="background:#D05050"></div><div class="pip off"></div><div class="pip off"></div><span class="piv" style="background:rgba(208,80,80,0.15);color:#D07070;border:1px solid rgba(208,80,80,0.3)">[Qualificatif]</span></div>
+          <div class="pdiv"></div>
+          <div class="pfac"><div class="pfdot" style="background:#D05050"></div><div><div class="pfti">[Argument 1]</div><div class="pfd">[Description — concentration du marché, nombre/taille des concurrents]</div></div></div>
+          <div class="pfac"><div class="pfdot" style="background:#D05050"></div><div><div class="pfti">[Argument 2]</div><div class="pfd">[Description — guerre des prix, segments les plus exposés]</div></div></div>
+          <div class="pfac"><div class="pfdot" style="background:#D05050"></div><div><div class="pfti">[Argument 3]</div><div class="pfd">[Description — leviers de différenciation existants]</div></div></div>
+          <div class="pimp" style="border-color:#D05050">→ [Synthèse de l'intensité de la rivalité et de ses implications stratégiques]</div>
+        </div></div>
+
+        <div class="pcard"><div class="pband" style="background:#D07030"></div><div class="pinner">
+          <div class="phead"><div><div class="psub" style="color:#D07030">F2 · Entrants</div><div class="ptitle">Menace des nouveaux entrants</div></div><span class="pnum">[X]/5</span></div>
+          <div class="pint"><span class="pilabel">Intensité</span><div class="pip on" style="background:#D07030"></div><div class="pip on" style="background:#D07030"></div><div class="pip off"></div><div class="pip off"></div><div class="pip off"></div><span class="piv" style="background:rgba(208,112,48,0.15);color:#D09050;border:1px solid rgba(208,112,48,0.3)">[Qualificatif]</span></div>
+          <div class="pdiv"></div>
+          <div class="pfac"><div class="pfdot" style="background:#D07030"></div><div><div class="pfti">[Argument 1 — barrières réglementaires/techniques]</div><div class="pfd">[Description]</div></div></div>
+          <div class="pfac"><div class="pfdot" style="background:#D07030"></div><div><div class="pfti">[Argument 2 — capital/savoir-faire requis]</div><div class="pfd">[Description]</div></div></div>
+          <div class="pfac"><div class="pfdot" style="background:#D07030"></div><div><div class="pfti">[Argument 3 — accès à la distribution]</div><div class="pfd">[Description]</div></div></div>
+          <div class="pimp" style="border-color:#D07030">→ [Synthèse de la menace des entrants]</div>
+        </div></div>
+
+        <div class="pcard"><div class="pband" style="background:#C0A010"></div><div class="pinner">
+          <div class="phead"><div><div class="psub" style="color:#C0A010">F3 · Substituts</div><div class="ptitle">Menace des substituts</div></div><span class="pnum">[X]/5</span></div>
+          <div class="pint"><span class="pilabel">Intensité</span><div class="pip on" style="background:#C0A010"></div><div class="pip on" style="background:#C0A010"></div><div class="pip off"></div><div class="pip off"></div><div class="pip off"></div><span class="piv" style="background:rgba(192,160,16,0.12);color:#C0C030;border:1px solid rgba(192,160,16,0.25)">[Qualificatif]</span></div>
+          <div class="pdiv"></div>
+          <div class="pfac"><div class="pfdot" style="background:#C0A010"></div><div><div class="pfti">[Substitut potentiel 1]</div><div class="pfd">[Description et degré de menace réel]</div></div></div>
+          <div class="pfac"><div class="pfdot" style="background:#C0A010"></div><div><div class="pfti">[Substitut potentiel 2]</div><div class="pfd">[Description]</div></div></div>
+          <div class="pimp" style="border-color:#C0A010">→ [Synthèse de la menace des substituts]</div>
+        </div></div>
+
+        <div class="pcard"><div class="pband" style="background:#D07030"></div><div class="pinner">
+          <div class="phead"><div><div class="psub" style="color:#D07030">F4 · Fournisseurs</div><div class="ptitle">Pouvoir des fournisseurs</div></div><span class="pnum">[X]/5</span></div>
+          <div class="pint"><span class="pilabel">Intensité</span><div class="pip on" style="background:#D07030"></div><div class="pip on" style="background:#D07030"></div><div class="pip on" style="background:#D07030"></div><div class="pip on" style="background:#D07030"></div><div class="pip off"></div><span class="piv" style="background:rgba(208,112,48,0.15);color:#D09050;border:1px solid rgba(208,112,48,0.3)">[Qualificatif]</span></div>
+          <div class="pdiv"></div>
+          <div class="pfac"><div class="pfdot" style="background:#D07030"></div><div><div class="pfti">[Argument 1 — concentration des fournisseurs clés]</div><div class="pfd">[Description]</div></div></div>
+          <div class="pfac"><div class="pfdot" style="background:#D07030"></div><div><div class="pfti">[Argument 2 — sourcing limité / matières critiques]</div><div class="pfd">[Description]</div></div></div>
+          <div class="pfac"><div class="pfdot" style="background:#D07030"></div><div><div class="pfti">[Argument 3 — volatilité des coûts d'approvisionnement]</div><div class="pfd">[Description]</div></div></div>
+          <div class="pimp" style="border-color:#D07030">→ [Synthèse du pouvoir de négociation des fournisseurs]</div>
+        </div></div>
+
+        <div class="pcard"><div class="pband" style="background:#3A8ADA"></div><div class="pinner">
+          <div class="phead"><div><div class="psub" style="color:#3A8ADA">F5 · Clients</div><div class="ptitle">Pouvoir des clients</div></div><span class="pnum">[X]/5</span></div>
+          <div class="pint"><span class="pilabel">Intensité</span><div class="pip on" style="background:#3A8ADA"></div><div class="pip on" style="background:#3A8ADA"></div><div class="pip off"></div><div class="pip off"></div><div class="pip off"></div><span class="piv" style="background:rgba(58,138,218,0.12);color:#6AAAE0;border:1px solid rgba(58,138,218,0.25)">[Qualificatif]</span></div>
+          <div class="pdiv"></div>
+          <div class="pfac"><div class="pfdot" style="background:#3A8ADA"></div><div><div class="pfti">[Argument 1 — sensibilité au prix par segment]</div><div class="pfd">[Description]</div></div></div>
+          <div class="pfac"><div class="pfdot" style="background:#3A8ADA"></div><div><div class="pfti">[Argument 2 — coût de changement de fournisseur]</div><div class="pfd">[Description]</div></div></div>
+          <div class="pfac"><div class="pfdot" style="background:#3A8ADA"></div><div><div class="pfti">[Argument 3 — fidélité / récurrence d'achat]</div><div class="pfd">[Description]</div></div></div>
+          <div class="pimp" style="border-color:#3A8ADA">→ [Synthèse du pouvoir de négociation des clients]</div>
+        </div></div>
+
+        <div class="pcard" style="border-color:rgba(112,184,64,0.3)"><div class="pband" style="background:var(--accent)"></div><div class="pinner">
+          <div class="phead"><div><div class="psub" style="color:var(--accent)">F6 · État (Grove)</div><div class="ptitle">État & Complémenteurs</div></div><span class="pnum">[X]/5</span></div>
+          <div class="pint"><span class="pilabel">Intensité</span><div class="pip on" style="background:var(--accent)"></div><div class="pip on" style="background:var(--accent)"></div><div class="pip off"></div><div class="pip off"></div><div class="pip off"></div><span class="piv" style="background:rgba(112,184,64,0.12);color:var(--accent);border:1px solid rgba(112,184,64,0.25)">[Qualificatif]</span></div>
+          <div class="pdiv"></div>
+          <div class="pfac"><div class="pfdot" style="background:var(--accent)"></div><div><div class="pfti">[Complémenteur 1 — partenaires/prescripteurs]</div><div class="pfd">[Description]</div></div></div>
+          <div class="pfac"><div class="pfdot" style="background:var(--accent)"></div><div><div class="pfti">[Complémenteur 2 — réseau de prescription]</div><div class="pfd">[Description]</div></div></div>
+          <div class="pfac"><div class="pfdot" style="background:var(--accent)"></div><div><div class="pfti">[Rôle de la réglementation/État]</div><div class="pfd">[Description — accélérateur ou frein pour les acteurs établis]</div></div></div>
+          <div class="pimp" style="border-color:var(--accent)">→ [Synthèse de l'effet net des complémenteurs et de l'État]</div>
+        </div></div>
+      </div>
+
+      <div class="panel panel--dark" style="margin-top:20px">
+        <div class="panel__body--sm">
+          <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px">
+            <div style="text-align:center;padding:12px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px"><div style="font-size:9px;color:var(--muted);margin-bottom:3px">F1</div><div style="font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;color:white;margin-bottom:6px;line-height:1.3">Rivalité</div><div style="font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:#D05050">[X]/5</div></div>
+            <div style="text-align:center;padding:12px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px"><div style="font-size:9px;color:var(--muted);margin-bottom:3px">F2</div><div style="font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;color:white;margin-bottom:6px;line-height:1.3">Entrants</div><div style="font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:#27A050">[X]/5</div></div>
+            <div style="text-align:center;padding:12px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px"><div style="font-size:9px;color:var(--muted);margin-bottom:3px">F3</div><div style="font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;color:white;margin-bottom:6px;line-height:1.3">Substituts</div><div style="font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:#27A050">[X]/5</div></div>
+            <div style="text-align:center;padding:12px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px"><div style="font-size:9px;color:var(--muted);margin-bottom:3px">F4</div><div style="font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;color:white;margin-bottom:6px;line-height:1.3">Fournisseurs</div><div style="font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:#D07030">[X]/5</div></div>
+            <div style="text-align:center;padding:12px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px"><div style="font-size:9px;color:var(--muted);margin-bottom:3px">F5</div><div style="font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;color:white;margin-bottom:6px;line-height:1.3">Clients</div><div style="font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:#3A8ADA">[X]/5</div></div>
+            <div style="text-align:center;padding:12px 8px;border:1px solid rgba(112,184,64,0.3);border-radius:10px;background:rgba(112,184,64,0.06)"><div style="font-size:9px;color:var(--muted);margin-bottom:3px">F6</div><div style="font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;color:white;margin-bottom:6px;line-height:1.3">État</div><div style="font-family:'Montserrat',sans-serif;font-size:20px;font-weight:800;color:var(--accent)">[X]/5</div></div>
+          </div>
+          <div style="background:rgba(112,184,64,0.06);border:1px solid rgba(112,184,64,0.2);border-radius:10px;padding:16px 20px;font-size:12.5px;color:#809870;line-height:1.65">
+            <strong>Score moyen : [X,X]/5 — [Qualificatif de la structure concurrentielle]</strong> — [Synthèse : quelle(s) force(s) pèse(nt) le plus, quelles sont les implications pour un nouvel entrant ou un acteur en place]
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="po-spider" class="tab-panel">
+      <div class="panel panel--dark">
+        <div class="panel__body" style="display:flex;flex-direction:column;align-items:center">
+          <!-- Radar par défaut : les 6 forces sont à 3/5 (hexagone neutre, calé sur la 3e grille).
+               Pour personnaliser : rayon = score×38 ; angles horaires depuis le haut F1=0° F2=60° F3=120° F4=180° F5=240° F6=300°.
+               x = rayon×sin(angle) ; y = -rayon×cos(angle). Mettez à jour le <polygon> et les <circle>/<text> ci-dessous. -->
+          <svg viewBox="0 0 560 480" width="100%" style="max-width:560px">
+            <defs>
+              <filter id="glow-o2"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <radialGradient id="fillO2" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#70B840" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#408020" stop-opacity="0.10"/>
+              </radialGradient>
+            </defs>
+            <g transform="translate(280,248)">
+              <polygon points="0,-38 32.9,-19 32.9,19 0,38 -32.9,19 -32.9,-19" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+              <polygon points="0,-76 65.8,-38 65.8,38 0,76 -65.8,38 -65.8,-38" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+              <polygon points="0,-114 98.7,-57 98.7,57 0,114 -98.7,57 -98.7,-57" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+              <polygon points="0,-152 131.6,-76 131.6,76 0,152 -131.6,76 -131.6,-76" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1.5"/>
+              <polygon points="0,-190 164.5,-95 164.5,95 0,190 -164.5,95 -164.5,-95" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+              <line x1="0" y1="0" x2="0" y2="-190" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="4,3"/>
+              <line x1="0" y1="0" x2="164.5" y2="-95" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="4,3"/>
+              <line x1="0" y1="0" x2="164.5" y2="95" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="4,3"/>
+              <line x1="0" y1="0" x2="0" y2="190" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="4,3"/>
+              <line x1="0" y1="0" x2="-164.5" y2="95" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="4,3"/>
+              <line x1="0" y1="0" x2="-164.5" y2="-95" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="4,3"/>
+              <text x="8" y="-38" fill="rgba(255,255,255,0.2)" font-size="9" font-family="DM Sans">1</text>
+              <text x="8" y="-76" fill="rgba(255,255,255,0.2)" font-size="9" font-family="DM Sans">2</text>
+              <text x="8" y="-114" fill="rgba(255,255,255,0.2)" font-size="9" font-family="DM Sans">3</text>
+              <text x="8" y="-152" fill="rgba(255,255,255,0.2)" font-size="9" font-family="DM Sans">4</text>
+              <text x="8" y="-190" fill="rgba(255,255,255,0.3)" font-size="9" font-family="DM Sans">5</text>
+              <!-- F1=3, F2=3, F3=3, F4=3, F5=3, F6=3 (placeholder neutre) -->
+              <polygon points="0,-114 98.7,-57 98.7,57 0,114 -98.7,57 -98.7,-57" fill="url(#fillO2)" stroke="#70B840" stroke-width="2.5" stroke-linejoin="round" filter="url(#glow-o2)" opacity="0.9"/>
+              <circle cx="0" cy="-114" r="7" fill="#D05050" stroke="#080C08" stroke-width="2"/><text x="0" y="-111" text-anchor="middle" fill="white" font-size="8" font-family="Montserrat" font-weight="700">3</text>
+              <circle cx="98.7" cy="-57" r="7" fill="#27A050" stroke="#080C08" stroke-width="2"/><text x="98.7" y="-54" text-anchor="middle" fill="white" font-size="8" font-family="Montserrat" font-weight="700">3</text>
+              <circle cx="98.7" cy="57" r="7" fill="#C0A010" stroke="#080C08" stroke-width="2"/><text x="98.7" y="60" text-anchor="middle" fill="white" font-size="8" font-family="Montserrat" font-weight="700">3</text>
+              <circle cx="0" cy="114" r="7" fill="#D07030" stroke="#080C08" stroke-width="2"/><text x="0" y="117" text-anchor="middle" fill="white" font-size="8" font-family="Montserrat" font-weight="700">3</text>
+              <circle cx="-98.7" cy="57" r="7" fill="#3A8ADA" stroke="#080C08" stroke-width="2"/><text x="-98.7" y="60" text-anchor="middle" fill="white" font-size="8" font-family="Montserrat" font-weight="700">3</text>
+              <circle cx="-98.7" cy="-57" r="7" fill="#70B840" stroke="#080C08" stroke-width="2"/><text x="-98.7" y="-54" text-anchor="middle" fill="white" font-size="8" font-family="Montserrat" font-weight="700">3</text>
+              <circle cx="0" cy="0" r="4" fill="#70B840" opacity="0.7"/>
+              <g transform="translate(0,-210)"><rect x="-56" y="-13" width="112" height="24" rx="6" fill="#D05050" opacity="0.15"/><rect x="-56" y="-13" width="112" height="24" rx="6" fill="none" stroke="#D05050" stroke-width="1" opacity="0.4"/><text x="0" y="-1" text-anchor="middle" fill="#D07070" font-size="11" font-family="Montserrat" font-weight="700">F1 — Rivalité</text><text x="0" y="10" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="9" font-family="DM Sans">[Qualificatif] · [X]/5</text></g>
+              <g transform="translate(178,-90)"><rect x="-60" y="-13" width="120" height="24" rx="6" fill="#27A050" opacity="0.15"/><rect x="-60" y="-13" width="120" height="24" rx="6" fill="none" stroke="#27A050" stroke-width="1" opacity="0.4"/><text x="0" y="-1" text-anchor="middle" fill="#50D070" font-size="10" font-family="Montserrat" font-weight="700">F2 — Entrants</text><text x="0" y="10" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="9" font-family="DM Sans">[Qualificatif] · [X]/5</text></g>
+              <g transform="translate(178,90)"><rect x="-54" y="-13" width="108" height="24" rx="6" fill="#C0A010" opacity="0.12"/><rect x="-54" y="-13" width="108" height="24" rx="6" fill="none" stroke="#C0A010" stroke-width="1" opacity="0.3"/><text x="0" y="-1" text-anchor="middle" fill="#C0C030" font-size="10" font-family="Montserrat" font-weight="700">F3 — Substituts</text><text x="0" y="10" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="9" font-family="DM Sans">[Qualificatif] · [X]/5</text></g>
+              <g transform="translate(0,220)"><rect x="-64" y="-13" width="128" height="24" rx="6" fill="#D07030" opacity="0.15"/><rect x="-64" y="-13" width="128" height="24" rx="6" fill="none" stroke="#D07030" stroke-width="1" opacity="0.4"/><text x="0" y="-1" text-anchor="middle" fill="#E09050" font-size="10" font-family="Montserrat" font-weight="700">F4 — Fournisseurs</text><text x="0" y="10" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="9" font-family="DM Sans">[Qualificatif] · [X]/5</text></g>
+              <g transform="translate(-178,90)"><rect x="-48" y="-13" width="96" height="24" rx="6" fill="#3A8ADA" opacity="0.12"/><rect x="-48" y="-13" width="96" height="24" rx="6" fill="none" stroke="#3A8ADA" stroke-width="1" opacity="0.3"/><text x="0" y="-1" text-anchor="middle" fill="#6AAAE0" font-size="10" font-family="Montserrat" font-weight="700">F5 — Clients</text><text x="0" y="10" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="9" font-family="DM Sans">[Qualificatif] · [X]/5</text></g>
+              <g transform="translate(-178,-90)"><rect x="-52" y="-13" width="104" height="24" rx="6" fill="#70B840" opacity="0.15"/><rect x="-52" y="-13" width="104" height="24" rx="6" fill="none" stroke="#70B840" stroke-width="1" opacity="0.45"/><text x="0" y="-1" text-anchor="middle" fill="#90D060" font-size="10" font-family="Montserrat" font-weight="700">F6 — État</text><text x="0" y="10" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="9" font-family="DM Sans">[Qualificatif] · [X]/5</text></g>
+            </g>
+          </svg>
+          <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--muted)">Score moyen <strong style="color:var(--accent)">[X,X]/5</strong> — [Commentaire sur la forme du radar et la force la plus/moins favorable]</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 05 PRICING POWER -->
+<section id="s-pricing" class="section">
+  <div class="section__inner">
+    <p class="section__eyebrow">05 · Pouvoir tarifaire</p>
+    <h2 class="section__title">Scoring du Pricing Power</h2>
+    <p class="section__desc">Analyse de la capacité de chaque segment du marché à imposer ses prix — [commentaire sur ce qui structure le pricing power dans ce marché : différenciation technique, image de marque, coût de switch...].</p>
+    <div class="ppg">
+
+      <div class="ppc">
+        <div class="ppch"><div class="ppci">1️⃣</div><div><div class="ppcn">[Segment 1]</div><div class="ppcs">[Description courte — positionnement, canal, clientèle]</div></div><div class="ppcs2" style="color:var(--green)">[X]/25</div></div>
+        <div class="ppbar"><div class="ppfill" style="width:90%;background:var(--green)"></div></div>
+        <div class="ppcc"><div><div class="ppcc__s" style="color:var(--green)">[X]</div><div class="ppcc__l">Élasticité</div></div><div><div class="ppcc__s" style="color:var(--green)">[X]</div><div class="ppcc__l">Différenc.</div></div><div><div class="ppcc__s" style="color:var(--green)">[X]</div><div class="ppcc__l">Switch cost</div></div><div><div class="ppcc__s" style="color:var(--green)">[X]</div><div class="ppcc__l">Concentr.</div></div><div><div class="ppcc__s" style="color:var(--green)">[X]</div><div class="ppcc__l">Yield trend</div></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5">[Analyse qualitative — pourquoi ce segment peut imposer ses prix : brevet, certification, switching cost, image de marque, etc.]</div>
+        <span class="ppv" style="background:rgba(64,192,112,0.15);color:var(--green);border:1px solid rgba(64,192,112,0.3)">★★ [Qualificatif]</span>
+      </div>
+
+      <div class="ppc">
+        <div class="ppch"><div class="ppci">2️⃣</div><div><div class="ppcn">[Segment 2]</div><div class="ppcs">[Description courte]</div></div><div class="ppcs2" style="color:var(--green)">[X]/25</div></div>
+        <div class="ppbar"><div class="ppfill" style="width:75%;background:var(--green)"></div></div>
+        <div class="ppcc"><div><div class="ppcc__s" style="color:var(--green)">[X]</div><div class="ppcc__l">Élasticité</div></div><div><div class="ppcc__s" style="color:var(--green)">[X]</div><div class="ppcc__l">Différenc.</div></div><div><div class="ppcc__s" style="color:var(--green)">[X]</div><div class="ppcc__l">Switch cost</div></div><div><div class="ppcc__s" style="color:var(--green)">[X]</div><div class="ppcc__l">Concentr.</div></div><div><div class="ppcc__s" style="color:var(--green)">[X]</div><div class="ppcc__l">Yield trend</div></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5">[Analyse qualitative]</div>
+        <span class="ppv" style="background:rgba(64,192,112,0.15);color:var(--green);border:1px solid rgba(64,192,112,0.3)">★ [Qualificatif]</span>
+      </div>
+
+      <div class="ppc">
+        <div class="ppch"><div class="ppci">3️⃣</div><div><div class="ppcn">[Segment 3]</div><div class="ppcs">[Description courte]</div></div><div class="ppcs2" style="color:var(--green)">[X]/25</div></div>
+        <div class="ppbar"><div class="ppfill" style="width:60%;background:var(--green)"></div></div>
+        <div class="ppcc"><div><div class="ppcc__s" style="color:var(--green)">[X]</div><div class="ppcc__l">Élasticité</div></div><div><div class="ppcc__s" style="color:var(--green)">[X]</div><div class="ppcc__l">Différenc.</div></div><div><div class="ppcc__s" style="color:var(--gold)">[X]</div><div class="ppcc__l">Switch cost</div></div><div><div class="ppcc__s" style="color:var(--gold)">[X]</div><div class="ppcc__l">Concentr.</div></div><div><div class="ppcc__s" style="color:var(--gold)">[X]</div><div class="ppcc__l">Yield trend</div></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5">[Analyse qualitative]</div>
+        <span class="ppv" style="background:rgba(64,192,112,0.15);color:var(--green);border:1px solid rgba(64,192,112,0.3)">★ [Qualificatif]</span>
+      </div>
+
+      <div class="ppc">
+        <div class="ppch"><div class="ppci">4️⃣</div><div><div class="ppcn">[Segment 4]</div><div class="ppcs">[Description courte]</div></div><div class="ppcs2" style="color:var(--gold)">[X]/25</div></div>
+        <div class="ppbar"><div class="ppfill" style="width:45%;background:var(--gold)"></div></div>
+        <div class="ppcc"><div><div class="ppcc__s" style="color:var(--gold)">[X]</div><div class="ppcc__l">Élasticité</div></div><div><div class="ppcc__s" style="color:var(--green)">[X]</div><div class="ppcc__l">Différenc.</div></div><div><div class="ppcc__s" style="color:var(--gold)">[X]</div><div class="ppcc__l">Switch cost</div></div><div><div class="ppcc__s" style="color:var(--gold)">[X]</div><div class="ppcc__l">Concentr.</div></div><div><div class="ppcc__s" style="color:var(--gold)">[X]</div><div class="ppcc__l">Yield trend</div></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5">[Analyse qualitative]</div>
+        <span class="ppv" style="background:rgba(212,168,48,0.12);color:var(--gold);border:1px solid rgba(212,168,48,0.25)">◆ [Qualificatif]</span>
+      </div>
+
+      <div class="ppc">
+        <div class="ppch"><div class="ppci">5️⃣</div><div><div class="ppcn">[Segment 5 — entrée de gamme / commodité]</div><div class="ppcs">[Description courte]</div></div><div class="ppcs2" style="color:var(--orange)">[X]/25</div></div>
+        <div class="ppbar"><div class="ppfill" style="width:20%;background:var(--orange)"></div></div>
+        <div class="ppcc"><div><div class="ppcc__s" style="color:var(--orange)">[X]</div><div class="ppcc__l">Élasticité</div></div><div><div class="ppcc__s" style="color:var(--orange)">[X]</div><div class="ppcc__l">Différenc.</div></div><div><div class="ppcc__s" style="color:var(--orange)">[X]</div><div class="ppcc__l">Switch cost</div></div><div><div class="ppcc__s" style="color:var(--orange)">[X]</div><div class="ppcc__l">Concentr.</div></div><div><div class="ppcc__s" style="color:var(--orange)">[X]</div><div class="ppcc__l">Yield trend</div></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5">[Analyse qualitative — pression prix, commodité, concurrence low-cost]</div>
+        <span class="ppv" style="background:rgba(200,112,48,0.12);color:var(--orange);border:1px solid rgba(200,112,48,0.25)">✕ [Qualificatif]</span>
+      </div>
+
+      <div class="ppc" style="background:rgba(112,184,64,0.06);border-color:rgba(112,184,64,0.2)">
+        <div style="text-align:center;padding:20px 0">
+          <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Score moyen pondéré</div>
+          <div style="font-family:'Montserrat',sans-serif;font-size:48px;font-weight:800;color:var(--accent);line-height:1">[X,X]</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:16px">/25 · <strong style="color:var(--white)">[XX %]</strong></div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.6;text-align:left">
+            <strong>[Positionnement du pricing power de ce marché par rapport à d'autres marchés ou segments comparables, si pertinent]</strong><br><br>
+            La clé : [facteur structurel qui explique ce niveau de pricing power — brevet, certification, image de marque, coût de switch...].
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 06 RISQUES -->
+<section id="s-risques" class="section">
+  <div class="section__inner">
+    <p class="section__eyebrow">06 · Gestion des risques · N. Taleb (2007)</p>
+    <h2 class="section__title">Matrice des Risques & Cygnes Noirs</h2>
+    <p class="section__desc">Analyse Probabilité × Impact des principaux risques du marché de [Catégorie de produit] en [Zone].</p>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px">
+      <div style="background:rgba(208,80,80,0.12);border:1px solid rgba(208,80,80,0.3);border-radius:10px;padding:12px 16px;text-align:center;min-width:100px"><div style="font-family:'Montserrat',sans-serif;font-size:26px;font-weight:800;color:var(--red)">[X]</div><div style="font-size:11px;font-weight:600;color:var(--red)">Risques Critiques</div></div>
+      <div style="background:rgba(200,112,48,0.10);border:1px solid rgba(200,112,48,0.25);border-radius:10px;padding:12px 16px;text-align:center;min-width:100px"><div style="font-family:'Montserrat',sans-serif;font-size:26px;font-weight:800;color:var(--orange)">[X]</div><div style="font-size:11px;font-weight:600;color:var(--orange)">Risques Élevés</div></div>
+      <div style="background:rgba(212,168,0,0.08);border:1px solid rgba(212,168,0,0.2);border-radius:10px;padding:12px 16px;text-align:center;min-width:100px"><div style="font-family:'Montserrat',sans-serif;font-size:26px;font-weight:800;color:var(--gold)">[X]</div><div style="font-size:11px;font-weight:600;color:var(--gold)">Risques Modérés</div></div>
+      <div style="background:rgba(40,80,120,0.10);border:1px solid rgba(40,80,120,0.25);border-radius:10px;padding:12px 16px;text-align:center;min-width:100px"><div style="font-family:'Montserrat',sans-serif;font-size:26px;font-weight:800;color:var(--sky)">[X]</div><div style="font-size:11px;font-weight:600;color:var(--sky)">🦢 Cygnes Noirs</div></div>
+      <div style="background:rgba(112,184,64,0.05);border:1px solid rgba(112,184,64,0.15);border-radius:10px;padding:12px 16px;flex:1;display:flex;align-items:center"><div style="font-size:12px;color:var(--muted);font-weight:300;line-height:1.6"><strong>Niveau de risque global : [FAIBLE / MODÉRÉ / ÉLEVÉ]</strong><br>[Synthèse en 1–2 phrases du profil de risque global de ce marché, et des deux ou trois risques dominants.]</div></div>
+    </div>
+
+    <div class="panel panel--dark">
+      <div class="panel__body--sm">
+        <div style="font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:16px;text-align:center">Matrice Probabilité × Impact</div>
+        <div class="mg">
+          <div></div>
+          <div class="mxh">Très faible<br><span style="opacity:.5;font-size:8px">1</span></div>
+          <div class="mxh">Faible<br><span style="opacity:.5;font-size:8px">2</span></div>
+          <div class="mxh">Modérée<br><span style="opacity:.5;font-size:8px">3</span></div>
+          <div class="mxh">Élevée<br><span style="opacity:.5;font-size:8px">4</span></div>
+          <div class="mxh">Très élevée<br><span style="opacity:.5;font-size:8px">5</span></div>
+
+          <div class="myl" style="grid-row:2">Catastro-<br>phique 5</div>
+          <div class="mc mcl" style="grid-column:2;grid-row:2"></div>
+          <div class="mc mcl" style="grid-column:3;grid-row:2"></div>
+          <div class="mc mch" style="grid-column:4;grid-row:2"><span class="rcm rch">🦢 [Cygne noir 1]</span></div>
+          <div class="mc mcc" style="grid-column:5;grid-row:2"></div>
+          <div class="mc mcc" style="grid-column:6;grid-row:2"></div>
+
+          <div class="myl" style="grid-row:3">Très fort 4</div>
+          <div class="mc mcl" style="grid-column:2;grid-row:3"></div>
+          <div class="mc mcm" style="grid-column:3;grid-row:3"><span class="rcm rcmod">🦢 [Cygne noir 2]</span></div>
+          <div class="mc mch" style="grid-column:4;grid-row:3"><span class="rcm rch">[Risque 1]</span></div>
+          <div class="mc mcc" style="grid-column:5;grid-row:3"><span class="rcm rcc">[Risque 2]</span></div>
+          <div class="mc mcc" style="grid-column:6;grid-row:3"></div>
+
+          <div class="myl" style="grid-row:4">Fort 3</div>
+          <div class="mc mcl" style="grid-column:2;grid-row:4"></div>
+          <div class="mc mcm" style="grid-column:3;grid-row:4"><span class="rcm rcmod">[Risque 3]</span></div>
+          <div class="mc mcm" style="grid-column:4;grid-row:4"><span class="rcm rcmod">[Risque 4]</span></div>
+          <div class="mc mch" style="grid-column:5;grid-row:4"><span class="rcm rch">[Risque 5]</span></div>
+          <div class="mc mch" style="grid-column:6;grid-row:4"></div>
+
+          <div class="myl" style="grid-row:5">Modéré 2</div>
+          <div class="mc mcl" style="grid-column:2;grid-row:5"></div>
+          <div class="mc mcl" style="grid-column:3;grid-row:5"><span class="rcm rcl">[Risque 6]</span></div>
+          <div class="mc mcm" style="grid-column:4;grid-row:5"><span class="rcm rcmod">🦢 [Cygne noir 3]</span></div>
+          <div class="mc mcm" style="grid-column:5;grid-row:5"><span class="rcm rcmod">[Risque 7]</span></div>
+          <div class="mc mch" style="grid-column:6;grid-row:5"></div>
+
+          <div class="myl" style="grid-row:6">Faible 1</div>
+          <div class="mc mcl" style="grid-column:2;grid-row:6"><span class="rcm rcl">[Risque 8]</span></div>
+          <div class="mc mcl" style="grid-column:3;grid-row:6"><span class="rcm rcl">[Risque 9]</span></div>
+          <div class="mc mch" style="grid-column:4;grid-row:6"></div>
+          <div class="mc mcm" style="grid-column:5;grid-row:6"></div>
+          <div class="mc mcm" style="grid-column:6;grid-row:6"></div>
+          <div style="grid-column:2/7;grid-row:7;text-align:center;font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;color:var(--muted);padding-top:10px">Probabilité →</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface2);border:1px solid rgba(40,100,60,0.3);border-radius:var(--r-lg);padding:24px;margin-top:16px">
+      <div style="font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--sky);margin-bottom:18px">🦢 Focus Cygnes Noirs</div>
+      <div class="sg">
+        <div class="sc2"><div class="si">🦢</div><div class="sn">[Cygne noir 1 — titre]</div><div class="sd">[Description du scénario extrême, peu probable mais à fort impact, et de son mécanisme de transmission sur le marché.]</div><div class="sim">Impact : [estimation de l'ampleur, ex. -X à -X % sur tel segment]</div></div>
+        <div class="sc2"><div class="si">🦢</div><div class="sn">[Cygne noir 2 — titre]</div><div class="sd">[Description du scénario.]</div><div class="sim">Impact : [estimation]</div></div>
+        <div class="sc2"><div class="si">🦢</div><div class="sn">[Cygne noir 3 — titre]</div><div class="sd">[Description du scénario.]</div><div class="sim">Impact : [estimation]</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 07 VERDICT -->
+<section id="s-verdict" class="section">
+  <div class="section__inner">
+    <p class="section__eyebrow">07 · Recommandation stratégique</p>
+    <h2 class="section__title">Verdict Final</h2>
+    <p class="section__desc">Synthèse complète — le marché de [Catégorie de produit] est-il attractif pour un investisseur ou entrepreneur ? [Réponse en une phrase.]</p>
+
+    <div class="vc2">
+      <div class="vcc vcc--in">
+        <div class="vcct" style="color:var(--green)">✅ Arguments pour investir</div>
+        <div class="vcci"><div class="vccd" style="background:var(--green)"></div><div><strong>[Argument 1]</strong> — [développement de l'argument, avec chiffres si disponibles].</div></div>
+        <div class="vcci"><div class="vccd" style="background:var(--green)"></div><div><strong>[Argument 2]</strong> — [développement].</div></div>
+        <div class="vcci"><div class="vccd" style="background:var(--green)"></div><div><strong>[Argument 3]</strong> — [développement].</div></div>
+        <div class="vcci"><div class="vccd" style="background:var(--green)"></div><div><strong>[Argument 4]</strong> — [développement].</div></div>
+        <div class="vcci"><div class="vccd" style="background:var(--green)"></div><div><strong>[Argument 5]</strong> — [développement].</div></div>
+        <div class="vcci"><div class="vccd" style="background:var(--green)"></div><div><strong>[Argument 6]</strong> — [développement].</div></div>
+      </div>
+      <div class="vcc vcc--ca">
+        <div class="vcct" style="color:var(--red)">⚠️ Arguments de prudence</div>
+        <div class="vcci"><div class="vccd" style="background:var(--red)"></div><div><strong>[Point de vigilance 1]</strong> — [développement].</div></div>
+        <div class="vcci"><div class="vccd" style="background:var(--red)"></div><div><strong>[Point de vigilance 2]</strong> — [développement].</div></div>
+        <div class="vcci"><div class="vccd" style="background:var(--red)"></div><div><strong>[Point de vigilance 3]</strong> — [développement].</div></div>
+        <div class="vcci"><div class="vccd" style="background:var(--red)"></div><div><strong>[Point de vigilance 4]</strong> — [développement].</div></div>
+        <div class="vcci"><div class="vccd" style="background:var(--red)"></div><div><strong>[Point de vigilance 5]</strong> — [développement].</div></div>
+      </div>
+    </div>
+
+    <div class="fc2">
+      <div class="fcs">[X,XX]</div>
+      <div class="fcl">Score d'attractivité global · sur 5,00 · [commentaire de positionnement, ex. comparaison avec d'autres marchés]</div>
+      <div class="fcv">[Verdict en une phrase — ex. « Secteur attractif — tel facteur est le principal avantage compétitif défendable »]</div>
+      <p class="fct">
+        Le marché de [catégorie de produit] est <strong>[plus / moins / aussi attractif que tel marché comparable]</strong> ([X,XX] vs [X,XX]/5). [Synthèse des 2–3 facteurs déterminants du score : barrière à l'entrée, PESTEL, pricing power...].
+        <br><br>
+        <strong>Recommandation :</strong> Se positionner sur [N] axes — <strong>[axe stratégique 1]</strong>, <strong>[axe stratégique 2]</strong> et <strong>[axe stratégique 3]</strong>. Éviter [segment ou positionnement à éviter, et pourquoi].
+      </p>
+      <div class="inds">
+        <div><div class="indv" style="color:var(--gold)">[X]/5</div><div class="indl">Taille marché</div></div>
+        <div><div class="indv" style="color:var(--green)">[X]/5</div><div class="indl">CAGR [X %]</div></div>
+        <div><div class="indv" style="color:var(--green)">[X]/5</div><div class="indl">Marges</div></div>
+        <div><div class="indv" style="color:var(--green)">[X]/5</div><div class="indl">Risque</div></div>
+        <div><div class="indv" style="color:var(--green)">[X]/5</div><div class="indl">PESTEL [+/-X]</div></div>
+        <div><div class="indv" style="color:var(--gold)">[X]/5</div><div class="indl">Barrières</div></div>
+        <div><div class="indv" style="color:var(--green)">[X]/5</div><div class="indl">Pricing Power</div></div>
+      </div>
+    </div>
+
+    <!-- NOTE STRATÉGIQUE -->
+    <div class="focus-box" style="margin-top:20px">
+      <div class="focus-box__title">🎯 Lien stratégique [Acteur / BU] — Opportunités identifiées</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+        <div><div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:6px">[Axe 1 / BU 1]</div><div style="font-size:11px;color:var(--muted);line-height:1.6">[Pourquoi la dynamique de ce marché est favorable à cet axe stratégique ou cette BU spécifique.]</div></div>
+        <div><div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:6px">[Axe 2 / BU 2]</div><div style="font-size:11px;color:var(--muted);line-height:1.6">[Description.]</div></div>
+        <div><div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:6px">[Axe 3 / BU 3]</div><div style="font-size:11px;color:var(--muted);line-height:1.6">[Description.]</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>
+    <strong>[Nom du projet] · Étude de marché — [Catégorie de produit] [Zone] [Année]</strong><br>
+    7 sections · Contexte · TAM/SAM/SOM · PESTEL · Attractivité · Porter 5+1 · Pricing Power · Matrice des Risques · Verdict<br>
+    Sources : [Source 1] · [Source 2] · [Source 3] · [Source 4] · [Source 5]<br>
+    Données arrêtées à [mois année] · Réalisé dans le cadre de [contexte — étude EMBM, due diligence, business plan...]
+  </p>
+</footer>
+
+<script>
+const hamburger=document.getElementById('hamburger');
+const mobileNav=document.getElementById('mobileNav');
+hamburger.addEventListener('click',()=>{const open=mobileNav.classList.toggle('is-open');hamburger.setAttribute('aria-expanded',open)});
+function closeMenu(){mobileNav.classList.remove('is-open')}
+document.addEventListener('click',e=>{if(!hamburger.contains(e.target)&&!mobileNav.contains(e.target))closeMenu()});
+function switchTab(show,hide,btn){
+  document.getElementById(show).classList.add('is-active');
+  document.getElementById(hide).classList.remove('is-active');
+  btn.closest('.tabs').querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('is-active'));
+  btn.classList.add('is-active');
+}
+const navLinks=document.querySelectorAll('.nav__link');
+let ticking=false;
+window.addEventListener('scroll',()=>{
+  if(!ticking){requestAnimationFrame(()=>{
+    let cur='';
+    document.querySelectorAll('[id]').forEach(s=>{if(window.scrollY>=s.offsetTop-90)cur=s.id});
+    navLinks.forEach(l=>{l.classList.remove('is-active');if(l.getAttribute('href')==='#'+cur)l.classList.add('is-active')});
+    ticking=false;
+  });ticking=true;}
+});
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)'}})},{threshold:0.1});
+document.querySelectorAll('.kpi').forEach((el,i)=>{
+  el.style.opacity='0';el.style.transform='translateY(14px)';
+  el.style.transition=`opacity .4s ease ${i*.1}s, transform .4s ease ${i*.1}s`;
+  obs.observe(el);
+});
+</script>
+</body>
+</html>
